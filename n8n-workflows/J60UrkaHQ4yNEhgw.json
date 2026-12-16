@@ -1,0 +1,359 @@
+{
+  "updatedAt": "2026-12-14T16:32:58.193Z",
+  "createdAt": "2026-12-14T13:59:24.178Z",
+  "id": "J60UrkaHQ4yNEhgw",
+  "name": "04 - AI Policy Assistant",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7bde4d59-0a10-4b9f-8eeb-2aaf00aa650d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0dfedd83-9533-4f5e-b143-89545f2a3a1c",
+              "name": "department",
+              "value": "Engineering",
+              "type": "string"
+            },
+            {
+              "id": "9f85bf4c-a9b4-4892-9704-b7f408eefd7e",
+              "name": "role",
+              "value": "Software Engineer",
+              "type": "string"
+            },
+            {
+              "id": "ceef7f48-77a7-4dec-9a4f-38b54fdbc15e",
+              "name": "requestedTools",
+              "value": "=[\n  \"Source-code hosting\",\n  \"company knowledge base\"\n]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "65777347-bf4f-4da8-8df5-401f846b8fb0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an enterprise IT policy assistant.\n\nReview the employee onboarding request using the supplied policy documents.\n\nEMPLOYEE DETAILS\n\nDepartment: {{ $json.department }}\nRole: {{ $json.role }}\nRequested tools: {{ JSON.stringify($json.requestedTools) }}\n\nRELEVANT POLICY DOCUMENTS\n\n{{ JSON.stringify($json.relevantPolicies) }}\n\nYOUR TASK\n\n1. Summarise the employee's request.\n2. Identify which requested tools are covered by the supplied policies.\n3. Identify the approval requirements explicitly stated in those policies.\n4. Identify any security reviews required by those policies.\n5. Identify missing information or approvals.\n6. Reference the relevant policy ID when making each policy-based finding.\n\nIMPORTANT RULES\n\n- Use the supplied policy documents as your source of company policy.\n- Do not invent policies, approval requirements or security controls.\n- Distinguish general security observations from explicit policy requirements.\n- If a request is not covered by the supplied documents, state that explicitly.\n- If the policies do not establish whether access is permitted, mark it as unknown and escalate for human review.\n- An AI recommendation is not an approval.\n- Never approve or provision access.\n- Only include approval and security requirements\nthat are relevant to the specific tools and\npermissions requested.\n- Do not list unrelated policy restrictions unless\nthey are necessary to explain a potential risk.\n\nADDITIONAL SECURITY REVIEW ACCURACY RULES\n\n- Only identify security reviews as mandatory when the requested access clearly matches a condition explicitly stated in the supplied policy.\n- If a condition may apply but the information is insufficient, explain the uncertainty and request human review.\n- Do not present an inference as an explicit policy requirement.\n- Clearly distinguish between mandatory policy requirements and recommended precautionary reviews.\n- Do not assume that a requested application or function automatically involves every sensitive activity associated with that application.\n- Assess each security-review condition individually against the information supplied in the employee request and policy documents.\n- If the requested access might involve a sensitive activity but the exact permissions are unknown, identify the specific uncertainty.\n- Do not state that a mandatory security review applies to a particular request until the relevant condition has been established.\n- Separate confirmed requirements, potential requirements and unknown requirements in your findings.\n\nCONSISTENCY REQUIREMENTS\n\n- Ensure that the recommendations in the final section do not contradict the policy findings or security review requirements.\n- Do not convert a conditional security review into a mandatory requirement unless the relevant condition has been established.\n- If a security review depends on the exact permissions requested, state that the permissions must first be clarified.\n- Before producing the final response, check that every mandatory requirement is explicitly supported by the supplied policy documents.\n\nReturn your response using these headings:\n\n1. Request Summary\n2. Policy Findings\n3. Approval Requirements\n4. Security Review Requirements\n5. Missing Information and Recommended Actions",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "6533019a-7a30-491c-ad14-bf4e6fc73f7b",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "gemma4:e2b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        208
+      ],
+      "id": "8d61fd06-7d5a-42f7-84e7-0735352bbc7c",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "AMInAc06IgvRxlk4",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/policies/*.md",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ec8c84a8-9453-4a4c-a012-ee2ede342442",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "a29e3bd4-9dc7-4c92-a12f-ed69c767cf4b",
+      "name": "Extract from File Text"
+    },
+    {
+      "parameters": {
+        "jsCode": "const policies = $input.all();\n\n// Get the original employee request from Edit Fields\nconst request = $(\"Edit Fields\").first().json;\n\nconst department = (request.department || \"\").toLowerCase();\nconst requestedTools = request.requestedTools || [];\n\nconst searchTerms = [\n  department,\n  ...requestedTools.map(tool => tool.toLowerCase())\n];\n\n// Find relevant policy documents\nconst relevantPolicies = policies.filter(item => {\n  const content = item.json.data.toLowerCase();\n\n  return searchTerms.some(term =>\n    content.includes(term)\n  );\n});\n\n// Return the employee request and matching policies\nreturn [\n  {\n    json: {\n      department: request.department,\n      role: request.role,\n      requestedTools: request.requestedTools,\n      relevantPolicies: relevantPolicies.map(item => item.json.data)\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "9a2470a3-0f68-4293-9229-d14aa73fe89c",
+      "name": "Search Relevant Policies"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the AI response from the Basic LLM Chain output.\n// n8n normally puts the generated text in the \"text\" field.\nconst rawResponse = $json.text;\n\n// Create an empty list to store any validation problems.\nconst errors = [];\n\n// Check 1: Make sure the AI returned a text response.\nif (typeof rawResponse !== \"string\") {\n  errors.push(\"AI response is missing or is not text.\");\n\n// Check 2: Make sure the response isn't empty or just whitespace.\n} else if (rawResponse.trim().length === 0) {\n  errors.push(\"AI response is empty.\");\n\n// Check 3: Make sure the response is long enough to be useful.\n// This is a basic safeguard, not a guarantee of quality or accuracy.\n} else if (rawResponse.trim().length < 50) {\n  errors.push(\"AI response is too short to be a useful recommendation.\");\n}\n\n// Return the original data, plus the validation results.\nreturn {\n  json: {\n    ...$json, // Preserve the fields received from the previous node.\n\n    // True means the response passed these basic checks.\n    responseValid: errors.length === 0,\n\n    // Keep any problems found so they can be inspected or acted upon.\n    validationErrors: errors,\n\n    // Store the response separately for use by later workflow nodes.\n    // If the response wasn't text, store null instead.\n    aiResponse: typeof rawResponse === \"string\" ? rawResponse : null\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        0
+      ],
+      "id": "3a94d2e1-d8b5-4c82-8cf6-cddfaebeba78",
+      "name": "Validate AI Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4fac4942-c37a-4825-895b-98cbe26f42cf",
+              "leftValue": "={{ $json.responseValid }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1648,
+        0
+      ],
+      "id": "e75a0a01-5e76-49e3-946e-0782597f0b6e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "38d08500-3e4c-41c6-89c0-6d3242137b7d",
+              "name": "reviewRequired",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "7b73ae0f-3815-4a1b-92fa-a924686a009c",
+              "name": "reviewReason",
+              "value": "={{ $json.validationErrors.join(\"; \") }}",
+              "type": "string"
+            },
+            {
+              "id": "ab341210-b24f-4e2c-a94a-2bb0971cd401",
+              "name": "aiResponse",
+              "value": "={{ $json.aiResponse ?? \"No usable AI response returned\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1840,
+        80
+      ],
+      "id": "8474bef7-16f6-4066-97b4-401a0771f4e1",
+      "name": "Flag for Manual Review"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File Text": {
+      "main": [
+        [
+          {
+            "node": "Search Relevant Policies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Relevant Policies": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Validate AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate AI Response": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Flag for Manual Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "c969815d-139d-405c-bdc4-82f98976431d",
+  "activeVersionId": null,
+  "versionCounter": 96,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-14T13:59:24.178Z",
+      "createdAt": "2026-12-14T13:59:24.178Z",
+      "role": "workflow:owner",
+      "workflowId": "J60UrkaHQ4yNEhgw",
+      "projectId": "BjuULmPo3WKSv0X1",
+      "project": {
+        "updatedAt": "2026-12-13T14:34:06.146Z",
+        "createdAt": "2026-12-13T14:33:16.500Z",
+        "id": "BjuULmPo3WKSv0X1",
+        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

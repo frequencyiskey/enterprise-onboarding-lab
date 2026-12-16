@@ -1,0 +1,94 @@
+{
+  "updatedAt": "2026-12-15T20:49:48.981Z",
+  "createdAt": "2026-12-15T20:48:57.668Z",
+  "id": "QtfqCYiMGARQmjLJ",
+  "name": "08 - Retry Handling Test",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d26f6feb-24ee-405f-a8bd-59a36f88d897",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "http://hr-api:8000/health",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c2f2014f-f46d-44fe-aae0-e2d60a21c352",
+      "name": "HTTP Request",
+      "retryOnFail": true
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "e8556a87-09f2-4883-a0a5-976e451a9552",
+  "activeVersionId": null,
+  "versionCounter": 7,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-15T20:48:57.668Z",
+      "createdAt": "2026-12-15T20:48:57.668Z",
+      "role": "workflow:owner",
+      "workflowId": "QtfqCYiMGARQmjLJ",
+      "projectId": "BjuULmPo3WKSv0X1",
+      "project": {
+        "updatedAt": "2026-12-13T14:34:06.146Z",
+        "createdAt": "2026-12-13T14:33:16.500Z",
+        "id": "BjuULmPo3WKSv0X1",
+        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

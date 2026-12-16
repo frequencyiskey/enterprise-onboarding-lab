@@ -1,0 +1,292 @@
+{
+  "updatedAt": "2026-12-15T16:39:52.997Z",
+  "createdAt": "2026-12-14T16:33:14.030Z",
+  "id": "MsBvrFlkWSajrnod",
+  "name": "99 - Error Handler",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "dc283dd0-5043-41be-a8ff-a2c9b043c764",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1961d2df-bb8c-4453-95f6-ed0c1431833d",
+              "name": "=workflowName",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "0bc0abf8-6c56-4836-a6b1-c50d1cd4302e",
+              "name": "=executionId",
+              "value": "={{ $json.execution.id }}",
+              "type": "number"
+            },
+            {
+              "id": "5619a835-92e6-429b-b937-bcf88b5e767f",
+              "name": "errorMessage",
+              "value": "={{ $json.execution.error.message }}",
+              "type": "string"
+            },
+            {
+              "id": "ac2d34f1-76c1-4ad7-b992-316daf57d933",
+              "name": "errorTime",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ffb5d136-6691-47d6-a5e7-7fa872aca540",
+      "name": "Extract Error Details"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "name"
+        },
+        "table": {
+          "__rl": true,
+          "value": "workflow_error_logs",
+          "mode": "list",
+          "cachedResultName": "workflow_error_logs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow_name": "={{ $json.workflowName }}",
+            "execution_id": "={{ $json.executionId }}",
+            "error_message": "={{ $json.errorMessage }}",
+            "error_time": "={{ $json.errorTime }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "workflow_name",
+              "displayName": "workflow_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_time",
+              "displayName": "error_time",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        448,
+        0
+      ],
+      "id": "2ae06303-e0b0-436b-9aba-241f73cf8c28",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d6fc522c-b7c8-4eb3-a314-5c626036b1f9",
+              "name": "alertTitle",
+              "value": "Workflow Failure Alert",
+              "type": "string"
+            },
+            {
+              "id": "57eb60fe-3ca9-4f66-acd7-593f6baa81a7",
+              "name": "workflowName",
+              "value": "={{ $('Extract Error Details').item.json.workflowName }}",
+              "type": "string"
+            },
+            {
+              "id": "acbb2c71-d5a3-410c-bb90-1e1590ac84d4",
+              "name": "executionId",
+              "value": "={{ $('Extract Error Details').item.json.executionId }}",
+              "type": "string"
+            },
+            {
+              "id": "16140807-5d86-406d-9975-42b0ec149642",
+              "name": "errorMessage",
+              "value": "={{ $('Extract Error Details').item.json.errorMessage }}",
+              "type": "string"
+            },
+            {
+              "id": "403c3c67-f245-45f7-acf6-41b53e300478",
+              "name": "errorTime",
+              "value": "={{ $('Extract Error Details').item.json.errorTime }}",
+              "type": "string"
+            },
+            {
+              "id": "70f4ea9a-f7b2-4efc-b2f1-2a50edb34439",
+              "name": "alertBody",
+              "value": "={{\n  `Workflow: ${$('Extract Error Details').item.json.workflowName}\nExecution ID: ${$('Extract Error Details').item.json.executionId}\nError: ${$('Extract Error Details').item.json.errorMessage}\nTime: ${$('Extract Error Details').item.json.errorTime}`\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "7368ef6d-5a16-4b7b-a48f-3ead9e8ae07e",
+      "name": "Prepare Error Alert"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Error Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Error Details": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Prepare Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "4b531356-9f41-44e6-b572-8bba56d45b14",
+  "activeVersionId": "4b531356-9f41-44e6-b572-8bba56d45b14",
+  "versionCounter": 65,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-14T16:33:14.030Z",
+      "createdAt": "2026-12-14T16:33:14.030Z",
+      "role": "workflow:owner",
+      "workflowId": "MsBvrFlkWSajrnod",
+      "projectId": "BjuULmPo3WKSv0X1",
+      "project": {
+        "updatedAt": "2026-12-13T14:34:06.146Z",
+        "createdAt": "2026-12-13T14:33:16.500Z",
+        "id": "BjuULmPo3WKSv0X1",
+        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 4b531356",
+    "description": ""
+  }
+}

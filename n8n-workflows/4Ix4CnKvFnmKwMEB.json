@@ -1,0 +1,706 @@
+{
+  "updatedAt": "2026-12-15T18:48:27.357Z",
+  "createdAt": "2026-12-13T15:07:17.198Z",
+  "id": "4Ix4CnKvFnmKwMEB",
+  "name": "02 - HR Intake Webhook",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboarding-request",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        -112
+      ],
+      "id": "de4fbbcb-9155-4ce5-9216-2cb1439b3bb2",
+      "name": "Webhook",
+      "webhookId": "21709ccb-d201-4bff-a490-a1d032d26f75"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const body = $json.body ?? $json;\nconst required = [\n\"employeeId\",\n\"firstName\",\n\"lastName\",\n\"email\",\n\"department\",\n\"role\",\n\"startDate\",\n\"managerEmail\"\n];\nconst missing = required.filter((key) => {\nreturn body[key] === undefined ||\nbody[key] === null ||\nString(body[key]).trim() === \"\";\n});\nconst emailLooksValid =\n  /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(body.email ?? \"\");\nreturn {\njson: {\n...body,\nvalid: missing.length === 0 && emailLooksValid,\nmissingFields: missing,\nvalidationMessage: missing.length\n? `Missing fields: ${missing.join(\", \")}`\n: (!emailLooksValid ? \"Email format looks invalid\" : \"Valid request\")\n}\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -112
+      ],
+      "id": "ace82b60-2739-497e-b85b-cdc3729d14a7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "57092307-d5c5-40a2-bf12-78737534b5f5",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        -112
+      ],
+      "id": "44611354-a1dd-48d9-bc41-03f960a9beff",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "content": "required fields are:\nemployeeId, \nfirstName, \nlastName, \nemail, \ndepartment, \nrole, \nstartDate,\nmanagerEmail",
+        "height": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -16,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "25db8fbb-6830-46b5-821f-e3da4f704026",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  success: false,\n  message: $json.validationMessage,\n  missingFields: $json.missingFields\n} }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        -16
+      ],
+      "id": "2c221577-1ea7-4906-bbf6-c3a0ff4250db",
+      "name": "Respond to Webhook - False"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "onboarding_requests",
+          "mode": "list",
+          "cachedResultName": "onboarding_requests"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "employee_id": "={{ $json.employeeId }}",
+            "first_name": "={{ $json.firstName }}",
+            "last_name": "={{ $json.lastName }}",
+            "email": "={{ $json.email }}",
+            "department": "={{ $json.department }}",
+            "job_role": "={{ $json.role }}",
+            "start_date": "={{ $json.startDate }}",
+            "manager_email": "={{ $json.managerEmail }}",
+            "status": "=RECEIVED"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "employee_id",
+              "displayName": "employee_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_role",
+              "displayName": "job_role",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "manager_email",
+              "displayName": "manager_email",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1120,
+        -112
+      ],
+      "id": "c52d5405-1a7f-43ad-9729-3bbf825cfb07",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Employee Onboarding Approval",
+        "formDescription": "Review the requested employee access and approve or reject the onboarding request.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "employeeId",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "requestedAccess",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "approve"
+                  },
+                  {
+                    "option": "reject"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "reviewer",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "comments",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1568,
+        -112
+      ],
+      "id": "b7f7da0a-cd3f-44cb-8636-82f362e2b7e1",
+      "name": "Wait",
+      "webhookId": "4a7c9e20-bac1-4b08-8304-e8288fbb2dab"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "967abc42-be1e-41bc-8e1a-4e1019036814",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "=approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1792,
+        -112
+      ],
+      "id": "06ab79c8-7dda-4f81-8465-3e3b182bc958",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE onboarding_requests\nSET\n    status = 'REJECTED',\n    reviewer = $2,\n    comments = $3,\n    requested_access = $4\nWHERE employee_id = $1\nRETURNING employee_id, status, reviewer, comments, requested_access;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.employeeId,\n  $json.reviewer,\n  $json.comments ?? '',\n  $json.requestedAccess\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2016,
+        -16
+      ],
+      "id": "a62dea9a-3076-4a27-a8cb-037b1158887c",
+      "name": "Execute a SQL query1",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE onboarding_requests\nSET\n    status = 'APPROVED',\n    reviewer = $2,\n    comments = $3,\n    requested_access = $4\nWHERE employee_id = $1\nRETURNING employee_id, status, reviewer, comments, requested_access;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.employeeId,\n  $json.reviewer,\n  $json.comments ?? '',\n  $json.requestedAccess\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2016,
+        -208
+      ],
+      "id": "1f890b12-7ee9-4ad2-96cc-c426f26cb7ff",
+      "name": "Update the database with the approved status",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Return the incoming employee details, regardless of whether\n-- an existing onboarding record is found.\n\nSELECT\n    $1::text AS \"employeeId\",\n    $2::text AS \"firstName\",\n    $3::text AS \"lastName\",\n    $4::text AS \"email\",\n    $5::text AS \"department\",\n    $6::text AS \"role\",\n    $7::date AS \"startDate\",\n    $8::text AS \"managerEmail\",\n\n    -- TRUE if a matching employee already exists.\n    (existing.id IS NOT NULL) AS \"exists\",\n\n    -- Details from the existing record, if found.\n    existing.id AS \"existingRecordId\",\n    existing.status AS \"existingStatus\"\n\nFROM (SELECT 1) AS request\n\nLEFT JOIN onboarding_requests AS existing\n    ON existing.employee_id = $1;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.employeeId,\n  $json.firstName,\n  $json.lastName,\n  $json.email,\n  $json.department,\n  $json.role,\n  $json.startDate,\n  $json.managerEmail\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        672,
+        -208
+      ],
+      "id": "8fcc3538-c8d4-4255-b573-e22b885c6c6b",
+      "name": "Check Existing Employee",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6ba1893a-1d4f-4a3d-91bb-c7891f50e83d",
+              "leftValue": "={{ $json.exists }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -208
+      ],
+      "id": "96d6b07f-490c-4e08-ad10-28abaa203a3d",
+      "name": "Is Existing Employee?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3b995312-21a1-4e9d-9f5c-9172c5741531",
+              "name": "result",
+              "value": "duplicate",
+              "type": "string"
+            },
+            {
+              "id": "64ab50ef-b87e-40cf-994b-cc48badafd20",
+              "name": "message",
+              "value": "Employee onboarding request already exists",
+              "type": "string"
+            },
+            {
+              "id": "dd15914e-122f-4e30-9f99-e990519f43b9",
+              "name": "employeeId",
+              "value": "={{ $json.employeeId }}",
+              "type": "string"
+            },
+            {
+              "id": "2c522e2f-aef0-41f8-8281-65624bba1f77",
+              "name": "existingStatus",
+              "value": "={{ $json.existingStatus }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -304
+      ],
+      "id": "6ece629a-a1b1-4a73-8796-c833fc9f29c6",
+      "name": "Return Existing Employee"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        -304
+      ],
+      "id": "99648c89-9960-49d8-8dcf-396327868672",
+      "name": "Respond - Duplicate",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  \"success\": true,\n  \"message\": \"Employee onboarding request accepted\",\n  \"employeeId\": $(\"Check Existing Employee\").first().json.employeeId\n} }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        -112
+      ],
+      "id": "01f1de0a-26a6-43d4-a018-7c93d3810070",
+      "name": "Respond - New Employee"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Check Existing Employee",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook - False",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Respond - New Employee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Update the database with the approved status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Existing Employee": {
+      "main": [
+        [
+          {
+            "node": "Is Existing Employee?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Existing Employee?": {
+      "main": [
+        [
+          {
+            "node": "Return Existing Employee",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return Existing Employee": {
+      "main": [
+        [
+          {
+            "node": "Respond - Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond - New Employee": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond - Duplicate": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "MsBvrFlkWSajrnod",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "0d80e55b-a479-437b-bce4-662217368a1c",
+  "activeVersionId": "0d80e55b-a479-437b-bce4-662217368a1c",
+  "versionCounter": 239,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-13T15:07:17.198Z",
+      "createdAt": "2026-12-13T15:07:17.198Z",
+      "role": "workflow:owner",
+      "workflowId": "4Ix4CnKvFnmKwMEB",
+      "projectId": "BjuULmPo3WKSv0X1",
+      "project": {
+        "updatedAt": "2026-12-13T14:34:06.146Z",
+        "createdAt": "2026-12-13T14:33:16.500Z",
+        "id": "BjuULmPo3WKSv0X1",
+        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 0d80e55b",
+    "description": ""
+  }
+}

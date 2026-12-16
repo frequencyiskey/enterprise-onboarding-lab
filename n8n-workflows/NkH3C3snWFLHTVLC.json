@@ -1,0 +1,152 @@
+{
+  "updatedAt": "2026-12-14T16:32:53.721Z",
+  "createdAt": "2026-12-13T14:50:12.198Z",
+  "id": "NkH3C3snWFLHTVLC",
+  "name": "01 - First Workflow",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "982339af-deab-4444-baef-fddfa0b23e1d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d55aa783-47b0-49de-a770-b849c7137a9b",
+              "name": "message",
+              "value": "Hello from my onboarding lab",
+              "type": "string"
+            },
+            {
+              "id": "d3694052-d6b2-4190-b898-f626de10f639",
+              "name": "project",
+              "value": "enterprise-onboarding",
+              "type": "string"
+            },
+            {
+              "id": "f5d267be-4bb8-47a9-8856-067d56f39129",
+              "name": "testNumber",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "599d17fa-82f3-4b4d-9fea-f98d58023f03",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d2a7ad1b-d8d9-4866-be31-3b928eb1b32a",
+              "leftValue": "={{ $json.testNumber }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        400,
+        0
+      ],
+      "id": "2308579d-d42d-4476-8b01-d69829b74c86",
+      "name": "If"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "a13910dc-3908-40db-9090-9cc6655ee8cd",
+  "activeVersionId": null,
+  "versionCounter": 16,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-13T14:50:12.198Z",
+      "createdAt": "2026-12-13T14:50:12.198Z",
+      "role": "workflow:owner",
+      "workflowId": "NkH3C3snWFLHTVLC",
+      "projectId": "BjuULmPo3WKSv0X1",
+      "project": {
+        "updatedAt": "2026-12-13T14:34:06.146Z",
+        "createdAt": "2026-12-13T14:33:16.500Z",
+        "id": "BjuULmPo3WKSv0X1",
+        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

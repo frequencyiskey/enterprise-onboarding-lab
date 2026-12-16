@@ -1,0 +1,96 @@
+{
+  "updatedAt": "2026-12-16T22:11:36.562Z",
+  "createdAt": "2026-12-16T22:07:15.870Z",
+  "id": "5bFOD2W6BUwa7DzI",
+  "name": "00 - Temp Test",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e1057372-e3f7-4c60-aafe-ca6e225c977d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT current_user, current_database();",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "aa33ac5f-c281-4341-8a0f-626b5e536744",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "0a5b3099-ec99-40c3-b832-1aca2921e0f6",
+  "activeVersionId": null,
+  "versionCounter": 8,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-16T22:07:15.870Z",
+      "createdAt": "2026-12-16T22:07:15.870Z",
+      "role": "workflow:owner",
+      "workflowId": "5bFOD2W6BUwa7DzI",
+      "projectId": "BjuULmPo3WKSv0X1",
+      "project": {
+        "updatedAt": "2026-12-13T14:34:06.146Z",
+        "createdAt": "2026-12-13T14:33:16.500Z",
+        "id": "BjuULmPo3WKSv0X1",
+        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

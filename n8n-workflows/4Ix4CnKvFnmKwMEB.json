@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T18:48:27.357Z",
+  "updatedAt": "2026-12-16T22:21:26.761Z",
   "createdAt": "2026-12-13T15:07:17.198Z",
   "id": "4Ix4CnKvFnmKwMEB",
   "name": "02 - HR Intake Webhook",
@@ -18,25 +18,11 @@
       "typeVersion": 2.3,
       "position": [
         0,
-        -112
+        -176
       ],
       "id": "de4fbbcb-9155-4ce5-9216-2cb1439b3bb2",
       "name": "Webhook",
       "webhookId": "21709ccb-d201-4bff-a490-a1d032d26f75"
-    },
-    {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const body = $json.body ?? $json;\nconst required = [\n\"employeeId\",\n\"firstName\",\n\"lastName\",\n\"email\",\n\"department\",\n\"role\",\n\"startDate\",\n\"managerEmail\"\n];\nconst missing = required.filter((key) => {\nreturn body[key] === undefined ||\nbody[key] === null ||\nString(body[key]).trim() === \"\";\n});\nconst emailLooksValid =\n  /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(body.email ?? \"\");\nreturn {\njson: {\n...body,\nvalid: missing.length === 0 && emailLooksValid,\nmissingFields: missing,\nvalidationMessage: missing.length\n? `Missing fields: ${missing.join(\", \")}`\n: (!emailLooksValid ? \"Email format looks invalid\" : \"Valid request\")\n}\n};"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        224,
-        -112
-      ],
-      "id": "ace82b60-2739-497e-b85b-cdc3729d14a7",
-      "name": "Code in JavaScript"
     },
     {
       "parameters": {
@@ -66,8 +52,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        448,
-        -112
+        672,
+        -176
       ],
       "id": "44611354-a1dd-48d9-bc41-03f960a9beff",
       "name": "If"
@@ -75,7 +61,8 @@
     {
       "parameters": {
         "content": "required fields are:\nemployeeId, \nfirstName, \nlastName, \nemail, \ndepartment, \nrole, \nstartDate,\nmanagerEmail",
-        "height": 192
+        "height": 192,
+        "width": 368
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
@@ -97,8 +84,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        672,
-        -16
+        896,
+        -80
       ],
       "id": "2c221577-1ea7-4906-bbf6-c3a0ff4250db",
       "name": "Respond to Webhook - False"
@@ -242,8 +229,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        1120,
-        -112
+        1568,
+        -176
       ],
       "id": "c52d5405-1a7f-43ad-9729-3bbf825cfb07",
       "name": "Insert rows in a table",
@@ -300,68 +287,12 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.2,
       "position": [
-        1568,
-        -112
+        2016,
+        -176
       ],
       "id": "b7f7da0a-cd3f-44cb-8636-82f362e2b7e1",
       "name": "Wait",
       "webhookId": "4a7c9e20-bac1-4b08-8304-e8288fbb2dab"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 4
-          },
-          "conditions": [
-            {
-              "id": "967abc42-be1e-41bc-8e1a-4e1019036814",
-              "leftValue": "={{ $json.decision }}",
-              "rightValue": "=approve",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.4,
-      "position": [
-        1792,
-        -112
-      ],
-      "id": "06ab79c8-7dda-4f81-8465-3e3b182bc958",
-      "name": "If1"
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "UPDATE onboarding_requests\nSET\n    status = 'REJECTED',\n    reviewer = $2,\n    comments = $3,\n    requested_access = $4\nWHERE employee_id = $1\nRETURNING employee_id, status, reviewer, comments, requested_access;",
-        "options": {
-          "queryReplacement": "={{ [\n  $json.employeeId,\n  $json.reviewer,\n  $json.comments ?? '',\n  $json.requestedAccess\n] }}"
-        }
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.9,
-      "position": [
-        2016,
-        -16
-      ],
-      "id": "a62dea9a-3076-4a27-a8cb-037b1158887c",
-      "name": "Execute a SQL query1",
-      "credentials": {
-        "postgres": {
-          "id": "engGmaGO4Q8v6OdA",
-          "name": "Postgres account"
-        }
-      }
     },
     {
       "parameters": {
@@ -374,8 +305,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        2016,
-        -208
+        2464,
+        -272
       ],
       "id": "1f890b12-7ee9-4ad2-96cc-c426f26cb7ff",
       "name": "Update the database with the approved status",
@@ -397,8 +328,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        672,
-        -208
+        1120,
+        -272
       ],
       "id": "8fcc3538-c8d4-4255-b573-e22b885c6c6b",
       "name": "Check Existing Employee",
@@ -438,8 +369,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        896,
-        -208
+        1344,
+        -272
       ],
       "id": "96d6b07f-490c-4e08-ad10-28abaa203a3d",
       "name": "Is Existing Employee?"
@@ -479,8 +410,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1120,
-        -304
+        1568,
+        -368
       ],
       "id": "6ece629a-a1b1-4a73-8796-c833fc9f29c6",
       "name": "Return Existing Employee"
@@ -496,8 +427,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1344,
-        -304
+        1792,
+        -368
       ],
       "id": "99648c89-9960-49d8-8dcf-396327868672",
       "name": "Respond - Duplicate",
@@ -514,11 +445,249 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1344,
-        -112
+        1792,
+        -176
       ],
       "id": "01f1de0a-26a6-43d4-a018-7c93d3810070",
       "name": "Respond - New Employee"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const body = $json.body ?? $json;\n\nconst correlationId = `ONB-${$execution.id}`;\n\nreturn {\n  json: {\n    ...$json,\n    correlationId,\n    body: {\n      ...body,\n      correlationId\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -176
+      ],
+      "id": "e23e7d29-6563-45d0-8ac0-f5f111c7ec3b",
+      "name": "Generate Correlation ID"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const body = $json.body ?? $json;\nconst required = [\n\"employeeId\",\n\"firstName\",\n\"lastName\",\n\"email\",\n\"department\",\n\"role\",\n\"startDate\",\n\"managerEmail\"\n];\nconst missing = required.filter((key) => {\nreturn body[key] === undefined ||\nbody[key] === null ||\nString(body[key]).trim() === \"\";\n});\nconst emailLooksValid =\n  /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(body.email ?? \"\");\nreturn {\njson: {\n...body,\nvalid: missing.length === 0 && emailLooksValid,\nmissingFields: missing,\nvalidationMessage: missing.length\n? `Missing fields: ${missing.join(\", \")}`\n: (!emailLooksValid ? \"Email format looks invalid\" : \"Valid request\")\n}\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -176
+      ],
+      "id": "ace82b60-2739-497e-b85b-cdc3729d14a7",
+      "name": "Validate Employee Request"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE onboarding_requests\nSET\n    status = 'REJECTED',\n    reviewer = $2,\n    comments = $3,\n    requested_access = $4\nWHERE employee_id = $1\nRETURNING employee_id, status, reviewer, comments, requested_access;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.employeeId,\n  $json.reviewer,\n  $json.comments ?? '',\n  $json.requestedAccess\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        2464,
+        -80
+      ],
+      "id": "a62dea9a-3076-4a27-a8cb-037b1158887c",
+      "name": "Updates the employee status to rejected",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "967abc42-be1e-41bc-8e1a-4e1019036814",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "=approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2240,
+        -176
+      ],
+      "id": "06ab79c8-7dda-4f81-8465-3e3b182bc958",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "64iLO7hJltSdqZps",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/64iLO7hJltSdqZps",
+          "cachedResultName": "03 - HR API Integration"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "employeeId": "={{ $('Webhook').item.json.body.employeeId }}",
+            "firstName": "={{ $('Webhook').item.json.body.firstName }}",
+            "lastName": "={{ $('Webhook').item.json.body.lastName }}",
+            "email": "={{ $('Webhook').item.json.body.email }}",
+            "department": "={{ $('Webhook').item.json.body.department }}",
+            "role": "={{ $('Webhook').item.json.body.role }}",
+            "startDate": "={{ $('Webhook').item.json.body.startDate }}",
+            "managerEmail": "={{ $('Webhook').item.json.body.managerEmail }}",
+            "correlationId": "={{ $('Generate Correlation ID').item.json.body.correlationId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "lastName",
+              "displayName": "lastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "startDate",
+              "displayName": "startDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "managerEmail",
+              "displayName": "managerEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "correlationId",
+              "displayName": "correlationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2688,
+        -272
+      ],
+      "id": "a37f42fd-57bd-4fcc-844b-c3055e40bb04",
+      "name": "Provision Employee via HR API"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    $1::text AS \"employeeId\",\n    $2::text AS \"firstName\",\n    $3::text AS \"lastName\",\n    $4::text AS \"email\",\n    $5::text AS \"department\",\n    $6::text AS \"role\",\n    $7::date AS \"startDate\",\n    $8::text AS \"managerEmail\",\n    (existing.id IS NOT NULL) AS \"exists\",\n    existing.id AS \"existingRecordId\",\n    existing.status AS \"existingStatus\"\nFROM (SELECT 1) AS request\nLEFT JOIN onboarding_requests AS existing\n    ON existing.employee_id = $1;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.employeeId,\n  $json.firstName,\n  $json.lastName,\n  $json.email,\n  $json.department,\n  $json.role,\n  $json.startDate,\n  $json.managerEmail\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        896,
+        -272
+      ],
+      "id": "5111ead3-c5be-4a25-8ddd-f0a560554664",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
     }
   ],
   "connections": {
@@ -526,18 +695,7 @@
       "main": [
         [
           {
-            "node": "Code in JavaScript",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code in JavaScript": {
-      "main": [
-        [
-          {
-            "node": "If",
+            "node": "Generate Correlation ID",
             "type": "main",
             "index": 0
           }
@@ -548,7 +706,7 @@
       "main": [
         [
           {
-            "node": "Check Existing Employee",
+            "node": "Execute a SQL query",
             "type": "main",
             "index": 0
           }
@@ -577,25 +735,7 @@
       "main": [
         [
           {
-            "node": "If1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "If1": {
-      "main": [
-        [
-          {
-            "node": "Update the database with the approved status",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Execute a SQL query1",
+            "node": "Approved?",
             "type": "main",
             "index": 0
           }
@@ -657,6 +797,68 @@
       "main": [
         []
       ]
+    },
+    "Generate Correlation ID": {
+      "main": [
+        [
+          {
+            "node": "Validate Employee Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Employee Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Update the database with the approved status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Updates the employee status to rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update the database with the approved status": {
+      "main": [
+        [
+          {
+            "node": "Provision Employee via HR API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Check Existing Employee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -673,9 +875,9 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "0d80e55b-a479-437b-bce4-662217368a1c",
-  "activeVersionId": "0d80e55b-a479-437b-bce4-662217368a1c",
-  "versionCounter": 239,
+  "versionId": "ec715056-6fdd-4692-914c-f0edad89c6bf",
+  "activeVersionId": "ec715056-6fdd-4692-914c-f0edad89c6bf",
+  "versionCounter": 272,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
@@ -700,7 +902,7 @@
     }
   ],
   "versionMetadata": {
-    "name": "Version 0d80e55b",
-    "description": ""
+    "name": "Version ec715056",
+    "description": "Fixed postgreSQL password issue"
   }
 }

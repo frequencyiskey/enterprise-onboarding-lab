@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T16:53:55.100Z",
+  "updatedAt": "2026-12-16T22:30:09.918Z",
   "createdAt": "2026-12-14T10:31:36.719Z",
   "id": "64iLO7hJltSdqZps",
   "name": "03 - HR API Integration",
@@ -13,7 +13,7 @@
       "typeVersion": 1,
       "position": [
         -16,
-        -144
+        -48
       ],
       "id": "e3850085-371a-442e-a780-ef16b60143fb",
       "name": "When clicking ‘Execute workflow’"
@@ -24,50 +24,56 @@
           "assignments": [
             {
               "id": "974b7ef0-1095-4f8d-8d1e-6bab4e711125",
-              "name": "employeeId",
-              "value": "EMP-1011",
+              "name": "=employeeId",
+              "value": "={{ $json.employeeId }}",
               "type": "string"
             },
             {
               "id": "f905763f-89a8-4664-ab75-9e3cc928bbe9",
               "name": "firstName",
-              "value": "Alex",
+              "value": "={{ $json.firstName }}",
               "type": "string"
             },
             {
               "id": "4f8deeee-ffdb-4abb-8e50-5bb95d4dd11d",
               "name": "lastName",
-              "value": "Taylor",
+              "value": "={{ $json.lastName }}",
               "type": "string"
             },
             {
               "id": "f6001fd3-78a8-4bb8-a416-ae533c13920e",
               "name": "email",
-              "value": "alex.taylor@example.com",
+              "value": "={{ $json.email }}",
               "type": "string"
             },
             {
               "id": "f46d21c1-fa26-448f-8a8c-548ecadf5709",
-              "name": "department",
-              "value": "Engineering",
+              "name": "=department",
+              "value": "={{ $json.department }}",
               "type": "string"
             },
             {
               "id": "bd4f55bf-fb8d-412f-a657-d436ea071fe4",
               "name": "role",
-              "value": "Software Engineer",
+              "value": "={{ $json.role }}",
               "type": "string"
             },
             {
               "id": "97ef38b6-35c9-47f8-b2f6-b02289da03a2",
               "name": "startDate",
-              "value": "2027-01-05",
+              "value": "={{ $json.startDate }}",
               "type": "string"
             },
             {
               "id": "077ef697-9e87-4013-b449-469cb99f53fe",
               "name": "managerEmail",
-              "value": "jordan.smith@example.com",
+              "value": "={{ $json.managerEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "29f5f37c-2d84-4362-b937-f01e7e84ee6f",
+              "name": "correlationId",
+              "value": "={{ $json.correlationId }}",
               "type": "string"
             }
           ]
@@ -77,8 +83,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        224,
-        0
+        208,
+        -48
       ],
       "id": "fe616fa2-8a91-4ad6-ac2d-c2c42077a8a5",
       "name": "Edit Fields"
@@ -87,6 +93,15 @@
       "parameters": {
         "method": "POST",
         "url": "http://hr-api:8000/employees",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Correlation-ID",
+              "value": "={{ $json.correlationId }}"
+            }
+          ]
+        },
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -129,8 +144,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        448,
-        0
+        432,
+        -48
       ],
       "id": "b22f3ba6-dae6-4435-b31b-fefd16436120",
       "name": "HTTP Request",
@@ -163,8 +178,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        672,
-        0
+        656,
+        -48
       ],
       "id": "f8d1c357-4d1f-4c0f-917d-31512c6d2acc",
       "name": "If"
@@ -204,8 +219,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        896,
-        -96
+        880,
+        -144
       ],
       "id": "fe3a0645-f2c5-4af0-ac47-41c927e16533",
       "name": "Format Duplicate Response"
@@ -245,8 +260,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        896,
-        96
+        880,
+        48
       ],
       "id": "c96f2680-cc4d-49b4-8b0e-6ffd838839a8",
       "name": "Format Successful Response"
@@ -261,11 +276,54 @@
       "typeVersion": 2.3,
       "position": [
         -16,
-        96
+        144
       ],
       "id": "2be2f485-48d2-4158-9910-119fec6b65d8",
       "name": "Webhook",
       "webhookId": "15d1a265-c32d-4157-8ca4-20001a34d82f"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "employeeId"
+            },
+            {
+              "name": "firstName"
+            },
+            {
+              "name": "lastName"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "department"
+            },
+            {
+              "name": "role"
+            },
+            {
+              "name": "startDate"
+            },
+            {
+              "name": "managerEmail"
+            },
+            {
+              "name": "correlationId"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        -240
+      ],
+      "id": "40d3518a-27f4-4b86-a330-d6d4dd685353",
+      "name": "When Executed by Another Workflow"
     }
   ],
   "connections": {
@@ -340,6 +398,17 @@
           }
         ]
       ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -354,9 +423,9 @@
   "meta": null,
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "2c58c6d2-d7f6-49b9-88a9-57011aca4e26",
-  "activeVersionId": "2c58c6d2-d7f6-49b9-88a9-57011aca4e26",
-  "versionCounter": 159,
+  "versionId": "7ef85892-342e-4bf3-8d5c-1c19e1fd6f70",
+  "activeVersionId": "7ef85892-342e-4bf3-8d5c-1c19e1fd6f70",
+  "versionCounter": 202,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
@@ -381,7 +450,7 @@
     }
   ],
   "versionMetadata": {
-    "name": "Version 2c58c6d2",
-    "description": "remove error test node"
+    "name": "Version 7ef85892",
+    "description": ""
   }
 }

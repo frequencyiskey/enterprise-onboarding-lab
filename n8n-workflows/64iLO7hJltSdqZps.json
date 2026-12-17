@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T22:30:09.918Z",
+  "updatedAt": "2026-12-17T21:09:30.784Z",
   "createdAt": "2026-12-14T10:31:36.719Z",
   "id": "64iLO7hJltSdqZps",
   "name": "03 - HR API Integration",
@@ -13,10 +13,404 @@
       "typeVersion": 1,
       "position": [
         -16,
-        -48
+        -96
       ],
       "id": "e3850085-371a-442e-a780-ef16b60143fb",
       "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://hr-api:8000/employees",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Correlation-ID",
+              "value": "={{ $('Edit Fields').first().json.correlationId }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=employeeId",
+              "value": "={{ $('Edit Fields').first().json.employeeId }}"
+            },
+            {
+              "name": "=firstName",
+              "value": "={{ $('Edit Fields').first().json.firstName }}"
+            },
+            {
+              "name": "=lastName",
+              "value": "={{ $('Edit Fields').first().json.lastName }}"
+            },
+            {
+              "name": "=email",
+              "value": "={{ $('Edit Fields').first().json.email }}"
+            },
+            {
+              "name": "=department",
+              "value": "={{ $('Edit Fields').first().json.department }}"
+            },
+            {
+              "name": "=role",
+              "value": "={{ $('Edit Fields').first().json.role }}"
+            },
+            {
+              "name": "=startDate",
+              "value": "={{ $('Edit Fields').first().json.startDate }}"
+            },
+            {
+              "name": "=managerEmail",
+              "value": "={{ $('Edit Fields').first().json.managerEmail }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        432,
+        -96
+      ],
+      "id": "b22f3ba6-dae6-4435-b31b-fefd16436120",
+      "name": "HTTP Request",
+      "retryOnFail": false,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "de98b9e8-3ba5-4fbf-8450-2d692b2de92d",
+              "leftValue": "={{ $json.error.status }}",
+              "rightValue": 409,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        656,
+        -160
+      ],
+      "id": "f8d1c357-4d1f-4c0f-917d-31512c6d2acc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2180cf30-c2c7-4e68-b77d-bbbaed102694",
+              "name": "result",
+              "value": "duplicate",
+              "type": "string"
+            },
+            {
+              "id": "ec78f1cf-aede-4f5d-abcf-49337b0fa289",
+              "name": "message",
+              "value": "Employee already exists",
+              "type": "string"
+            },
+            {
+              "id": "75b27881-18a6-46a7-8475-6bc5f6df3a89",
+              "name": "=employeeId",
+              "value": "={{ $('Edit Fields').item.json.employeeId }}",
+              "type": "string"
+            },
+            {
+              "id": "8dc8eb37-73dc-48a2-a5a2-f5696ed3c689",
+              "name": "httpStatus",
+              "value": "={{ $json.error.status }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        -256
+      ],
+      "id": "fe3a0645-f2c5-4af0-ac47-41c927e16533",
+      "name": "Format Duplicate Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3ce7e881-cd99-421e-897a-239d568ec5a1",
+              "name": "result",
+              "value": "created",
+              "type": "string"
+            },
+            {
+              "id": "f346380a-80d2-4b15-a284-7dcba339add2",
+              "name": "message",
+              "value": "Employee Created Successfully",
+              "type": "string"
+            },
+            {
+              "id": "d83369a2-60a3-465f-b77e-f2a4e469eb8a",
+              "name": "employeeId",
+              "value": "={{ $('Edit Fields').item.json.employeeId }}",
+              "type": "string"
+            },
+            {
+              "id": "84d6a86f-13fb-4a8e-97b6-6cfdeff1f454",
+              "name": "httpStatus",
+              "value": "201",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1104,
+        48
+      ],
+      "id": "c96f2680-cc4d-49b4-8b0e-6ffd838839a8",
+      "name": "Format Successful Response"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "error-handler-test",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -16,
+        96
+      ],
+      "id": "2be2f485-48d2-4158-9910-119fec6b65d8",
+      "name": "Webhook",
+      "webhookId": "15d1a265-c32d-4157-8ca4-20001a34d82f"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "employeeId"
+            },
+            {
+              "name": "firstName"
+            },
+            {
+              "name": "lastName"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "department"
+            },
+            {
+              "name": "role"
+            },
+            {
+              "name": "startDate"
+            },
+            {
+              "name": "managerEmail"
+            },
+            {
+              "name": "correlationId"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        -288
+      ],
+      "id": "40d3518a-27f4-4b86-a330-d6d4dd685353",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e464a518-05aa-4c3a-adf6-e6b37a1dbb4b",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        880,
+        -64
+      ],
+      "id": "1f7a3a77-51f4-4e1d-8eab-9d4fa189b496",
+      "name": "Check API Error"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc1e65c5-fcd6-46ac-9f29-d052d372000a",
+              "name": "result",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "295e4f88-537a-46d2-b64f-d32498f3dfd4",
+              "name": "message",
+              "value": "={{ $json.details.message }}",
+              "type": "string"
+            },
+            {
+              "id": "96591ab2-08d1-43a7-93bb-22f111cddf1f",
+              "name": "httpStatus",
+              "value": "={{ $('HTTP Request').item.json.error.status }}",
+              "type": "string"
+            },
+            {
+              "id": "f25de745-802d-4c2c-be7b-7f400e11a994",
+              "name": "correlationId",
+              "value": "={{ $('Edit Fields').item.json.correlationId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1552,
+        -160
+      ],
+      "id": "452dc5f0-2cb6-449a-8d96-84190bc46bd2",
+      "name": "Format API Failure"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "aabcbb36-8728-40b6-a28a-97acd0f404a0",
+              "leftValue": "={{ \n  $json.error?.code === 'ECONNREFUSED' ||\n  Number($json.error?.status ?? $json.error?.httpCode) >= 500\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1104,
+        -160
+      ],
+      "id": "fc435afb-5a40-4be8-bfcd-0df96e8adc22",
+      "name": "Is Retryable Error?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "68a6d79e-063d-4fcf-9da6-87cf2e5224c6",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1328,
+        -240
+      ],
+      "id": "b87c91fe-4532-40c3-ad2c-5452f53a56ca",
+      "name": "Retry Limit Remaining?"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1552,
+        96
+      ],
+      "id": "6a828d06-0e9a-44ef-b971-2ebbd6b1e539",
+      "name": "Wait",
+      "webhookId": "37c60ad5-0172-46d9-bff4-a50b891bc6cb"
     },
     {
       "parameters": {
@@ -84,246 +478,10 @@
       "typeVersion": 3.5,
       "position": [
         208,
-        -48
+        -96
       ],
-      "id": "fe616fa2-8a91-4ad6-ac2d-c2c42077a8a5",
+      "id": "e8d4b245-7341-45ef-873e-e8c9fa22252e",
       "name": "Edit Fields"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://hr-api:8000/employees",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-Correlation-ID",
-              "value": "={{ $json.correlationId }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "=employeeId",
-              "value": "={{ $json.employeeId }}"
-            },
-            {
-              "name": "=firstName",
-              "value": "={{ $json.firstName }}"
-            },
-            {
-              "name": "=lastName",
-              "value": "={{ $json.lastName }}"
-            },
-            {
-              "name": "=email",
-              "value": "={{ $json.email }}"
-            },
-            {
-              "name": "=department",
-              "value": "={{ $json.department }}"
-            },
-            {
-              "name": "=role",
-              "value": "={{ $json.role }}"
-            },
-            {
-              "name": "=startDate",
-              "value": "={{ $json.startDate }}"
-            },
-            {
-              "name": "=managerEmail",
-              "value": "={{ $json.managerEmail }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        432,
-        -48
-      ],
-      "id": "b22f3ba6-dae6-4435-b31b-fefd16436120",
-      "name": "HTTP Request",
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 4
-          },
-          "conditions": [
-            {
-              "id": "de98b9e8-3ba5-4fbf-8450-2d692b2de92d",
-              "leftValue": "={{ $json.error.status }}",
-              "rightValue": 409,
-              "operator": {
-                "type": "number",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.4,
-      "position": [
-        656,
-        -48
-      ],
-      "id": "f8d1c357-4d1f-4c0f-917d-31512c6d2acc",
-      "name": "If"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "2180cf30-c2c7-4e68-b77d-bbbaed102694",
-              "name": "result",
-              "value": "duplicate",
-              "type": "string"
-            },
-            {
-              "id": "ec78f1cf-aede-4f5d-abcf-49337b0fa289",
-              "name": "message",
-              "value": "Employee already exists",
-              "type": "string"
-            },
-            {
-              "id": "75b27881-18a6-46a7-8475-6bc5f6df3a89",
-              "name": "=employeeId",
-              "value": "={{ $('Edit Fields').item.json.employeeId }}",
-              "type": "string"
-            },
-            {
-              "id": "8dc8eb37-73dc-48a2-a5a2-f5696ed3c689",
-              "name": "httpStatus",
-              "value": "={{ $json.error.status }}",
-              "type": "number"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [
-        880,
-        -144
-      ],
-      "id": "fe3a0645-f2c5-4af0-ac47-41c927e16533",
-      "name": "Format Duplicate Response"
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "3ce7e881-cd99-421e-897a-239d568ec5a1",
-              "name": "result",
-              "value": "created",
-              "type": "string"
-            },
-            {
-              "id": "f346380a-80d2-4b15-a284-7dcba339add2",
-              "name": "message",
-              "value": "Employee Created Successfully",
-              "type": "string"
-            },
-            {
-              "id": "d83369a2-60a3-465f-b77e-f2a4e469eb8a",
-              "name": "employeeId",
-              "value": "={{ $('Edit Fields').item.json.employeeId }}",
-              "type": "string"
-            },
-            {
-              "id": "84d6a86f-13fb-4a8e-97b6-6cfdeff1f454",
-              "name": "httpStatus",
-              "value": "201",
-              "type": "number"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [
-        880,
-        48
-      ],
-      "id": "c96f2680-cc4d-49b4-8b0e-6ffd838839a8",
-      "name": "Format Successful Response"
-    },
-    {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "error-handler-test",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.3,
-      "position": [
-        -16,
-        144
-      ],
-      "id": "2be2f485-48d2-4158-9910-119fec6b65d8",
-      "name": "Webhook",
-      "webhookId": "15d1a265-c32d-4157-8ca4-20001a34d82f"
-    },
-    {
-      "parameters": {
-        "workflowInputs": {
-          "values": [
-            {
-              "name": "employeeId"
-            },
-            {
-              "name": "firstName"
-            },
-            {
-              "name": "lastName"
-            },
-            {
-              "name": "email"
-            },
-            {
-              "name": "department"
-            },
-            {
-              "name": "role"
-            },
-            {
-              "name": "startDate"
-            },
-            {
-              "name": "managerEmail"
-            },
-            {
-              "name": "correlationId"
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.executeWorkflowTrigger",
-      "typeVersion": 1.3,
-      "position": [
-        -16,
-        -240
-      ],
-      "id": "40d3518a-27f4-4b86-a330-d6d4dd685353",
-      "name": "When Executed by Another Workflow"
     }
   ],
   "connections": {
@@ -332,17 +490,6 @@
         [
           {
             "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Fields": {
-      "main": [
-        [
-          {
-            "node": "HTTP Request",
             "type": "main",
             "index": 0
           }
@@ -371,7 +518,7 @@
         ],
         [
           {
-            "node": "Format Successful Response",
+            "node": "Check API Error",
             "type": "main",
             "index": 0
           }
@@ -409,6 +556,82 @@
           }
         ]
       ]
+    },
+    "Check API Error": {
+      "main": [
+        [
+          {
+            "node": "Is Retryable Error?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Successful Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Retryable Error?": {
+      "main": [
+        [
+          {
+            "node": "Retry Limit Remaining?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format API Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry Limit Remaining?": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format API Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -423,9 +646,9 @@
   "meta": null,
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "7ef85892-342e-4bf3-8d5c-1c19e1fd6f70",
-  "activeVersionId": "7ef85892-342e-4bf3-8d5c-1c19e1fd6f70",
-  "versionCounter": 202,
+  "versionId": "90020b76-5f51-48ac-9b75-b89b1080c8da",
+  "activeVersionId": "90020b76-5f51-48ac-9b75-b89b1080c8da",
+  "versionCounter": 326,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
@@ -450,7 +673,7 @@
     }
   ],
   "versionMetadata": {
-    "name": "Version 7ef85892",
+    "name": "Version 90020b76",
     "description": ""
   }
 }

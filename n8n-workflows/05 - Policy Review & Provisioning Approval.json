@@ -1,0 +1,393 @@
+{
+  "name": "05 - Policy Review & Provisioning Approval",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Employee Access Policy Review",
+        "formDescription": "Enter the review ID of a pending employee access assessment to inspect and make a decision.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Policy Review ID",
+              "fieldName": "reviewId",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        -320
+      ],
+      "id": "492ede23-8c0d-48eb-975a-685d31bc5ab2",
+      "name": "Policy Review Form",
+      "webhookId": "355cc44a-2af7-48b7-b404-41ce5da2af38"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    pr.id AS review_id,\n    pr.employee_id,\n    pr.review_status,\n    pr.overall_assessment,\n    pr.recommendations,\n    pr.missing_information,\n    pr.security_concerns,\n    pr.review_summary,\n    pr.created_at,\n    o.first_name,\n    o.last_name,\n    o.email,\n    o.department,\n    o.job_role,\n    o.start_date,\n    o.manager_email,\n    o.requested_access\nFROM onboarding_policy_reviews pr\nJOIN onboarding_requests o\n    ON o.employee_id = pr.employee_id\nWHERE pr.id = $1\n  AND pr.review_status = 'PENDING';",
+        "options": {
+          "queryReplacement": "={{ [Number($json.reviewId)] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        -320
+      ],
+      "id": "df879719-f75a-4101-84b9-2feca73c3f15",
+      "name": "Retrieve Pending Policy Review",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Employee Details",
+              "fieldType": "textarea",
+              "defaultValue": "={{ $json.first_name + ' ' + $json.last_name + ' — ' + $json.department + ' — ' + $json.job_role }}"
+            },
+            {
+              "fieldLabel": "AI Assessment",
+              "fieldType": "textarea",
+              "defaultValue": "={{ $json.review_summary }}"
+            },
+            {
+              "fieldLabel": "Missing Information",
+              "fieldType": "textarea",
+              "defaultValue": "={{ $json.missing_information.join('\\n') }}"
+            },
+            {
+              "fieldLabel": "Security Concerns",
+              "fieldType": "textarea",
+              "defaultValue": "={{ $json.security_concerns.join('\\n') }}"
+            },
+            {
+              "fieldLabel": "Final Access to Provision",
+              "fieldType": "textarea",
+              "defaultValue": "={{ $json.requested_access }}"
+            },
+            {
+              "fieldLabel": "Reviewer"
+            },
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Reject"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Reviewer Comments",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Employee ID",
+              "defaultValue": "={{ $('Retrieve Pending Policy Review').first().json.employee_id }}"
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "Employee Access Policy Review",
+          "formDescription": "Review the AI assessment, amend the requested access if necessary, and record your decision."
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        448,
+        -320
+      ],
+      "id": "c6645ab5-5fb6-4861-8f13-aeb70b586fca",
+      "name": "Employee Access Policy Review",
+      "webhookId": "d964918d-5ec1-4a4d-9416-b46f8ec9c82c"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\n-- Record the human review decision and final approved access.\nWITH updated_review AS (\n    UPDATE onboarding_policy_reviews\n    SET\n        review_status = CASE\n            WHEN $3 = 'Approve' THEN 'APPROVED'\n            ELSE 'REJECTED'\n        END,\n        reviewed_by = $2,\n        reviewer_decision = $3,\n        reviewer_comments = $4,\n        approved_access = CASE\n            WHEN $3 = 'Approve' THEN $5\n            ELSE NULL\n        END,\n        reviewed_at = NOW()\n    WHERE employee_id = $1\n      AND review_status = 'PENDING'\n    RETURNING employee_id\n)\n\n-- Update onboarding status without overwriting\n-- the original requested access.\nUPDATE onboarding_requests\nSET\n    status = CASE\n        WHEN $3 = 'Approve' THEN 'APPROVED'\n        ELSE 'REJECTED'\n    END,\n    reviewer = $2,\n    comments = $4\nWHERE employee_id IN (\n    SELECT employee_id FROM updated_review\n)\nRETURNING employee_id, status, requested_access;",
+        "options": {
+          "queryReplacement": "= {{   [     $json[\"Employee ID\"],     $json[\"Reviewer\"],     $json[\"Decision\"],     $json[\"Reviewer Comments\"] || \"\",     $json[\"Final Access to Provision\"]   ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        672,
+        -320
+      ],
+      "id": "8a101364-3fb1-42c8-9c83-cb95f6c394cb",
+      "name": "Save Human Review Decision",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e18e975c-43bb-44d9-ad1c-0309460bb3a6",
+              "leftValue": "={{ $('Employee Access Policy Review').first().json[\"Decision\"] }}",
+              "rightValue": "Approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -320
+      ],
+      "id": "df8c4bf3-ae18-4be7-8731-888a92feed9b",
+      "name": "Policy Review Approved?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "64iLO7hJltSdqZps",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/64iLO7hJltSdqZps",
+          "cachedResultName": "03 - HR API Integration"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "employeeId": "={{ $('Retrieve Pending Policy Review').item.json.employee_id }}",
+            "approvedAccess": "={{ $('Employee Access Policy Review').first().json['Final Access to Provision'] }}",
+            "managerEmail": "={{ $('Retrieve Pending Policy Review').item.json.manager_email }}",
+            "startDate": "={{ $('Retrieve Pending Policy Review').item.json.start_date }}",
+            "role": "={{ $('Retrieve Pending Policy Review').item.json.job_role }}",
+            "department": "={{ $('Retrieve Pending Policy Review').item.json.department }}",
+            "email": "={{ $('Retrieve Pending Policy Review').item.json.email }}",
+            "lastName": "={{ $('Retrieve Pending Policy Review').item.json.last_name }}",
+            "firstName": "={{ $('Retrieve Pending Policy Review').item.json.first_name }}",
+            "correlationId": "={{ $('Retrieve Pending Policy Review').first().json.correlation_id ?? 'ONB-POLICY-REVIEW' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "firstName",
+              "displayName": "firstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "lastName",
+              "displayName": "lastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "startDate",
+              "displayName": "startDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "managerEmail",
+              "displayName": "managerEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "correlationId",
+              "displayName": "correlationId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "approvedAccess",
+              "displayName": "approvedAccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        -320
+      ],
+      "id": "075656b4-524f-4be3-8803-ec429e2e26d6",
+      "name": "Call '03 - HR API Integration'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Policy Review Form": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Pending Policy Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Employee Access Policy Review": {
+      "main": [
+        [
+          {
+            "node": "Save Human Review Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Pending Policy Review": {
+      "main": [
+        [
+          {
+            "node": "Employee Access Policy Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Human Review Decision": {
+      "main": [
+        [
+          {
+            "node": "Policy Review Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Policy Review Approved?": {
+      "main": [
+        [
+          {
+            "node": "Call '03 - HR API Integration'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "6cc2d157-f189-4ce1-9292-815a4b6d6e68",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2a51a409b2433951e2131d28494e4e3baf0059a6fe08d28f0aba46055b5fa21"
+  },
+  "nodeGroups": [],
+  "id": "P5tW30zW2HsHzmED",
+  "tags": []
+}

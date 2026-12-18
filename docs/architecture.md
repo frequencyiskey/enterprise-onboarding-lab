@@ -1,147 +1,71 @@
-# System Architecture
+# Architecture and Design
 
-## 1. Overview
+## Overview
 
-The Enterprise Onboarding Automation Platform is a locally hosted demonstration of an automated employee onboarding process.
+The platform models a controlled employee onboarding process. n8n coordinates the workflow; PostgreSQL is the system of record for onboarding and policy-review state; a FastAPI service simulates the downstream HR system; and a local Ollama model provides policy-assessment recommendations.
 
-The architecture uses n8n as the orchestration layer, PostgreSQL for persistent workflow and onboarding data, and a Python/FastAPI service to simulate integration with an external HR system.
+## Main sequence
 
-Supporting components include Keycloak for identity-provider exploration and a standalone AI Policy Assistant for policy-based recommendations.
+1. HR submits an employee record to the intake webhook.
+2. Workflow 02 validates required fields and checks for an existing employee ID.
+3. A new request is stored with status `RECEIVED`.
+4. A manager reviews the requested access and approves or rejects the onboarding request.
+5. The approval update writes the manager decision and original requested access. A zero-row update is treated as a failure and stops the flow.
+6. On manager approval, Workflow 04 loads policy files and asks the local model to assess each requested item.
+7. The response is parsed and structurally validated. Uncertainty, unsupported requests, missing information or security concerns require human review.
+8. A policy review is stored in PostgreSQL with status `PENDING_POLICY_REVIEW`.
+9. Workflow 05 presents the assessment and original request to a human reviewer.
+10. The reviewer records a decision and the final approved access. The original request is not overwritten.
+11. If approved, Workflow 05 calls Workflow 03, passing the final approved access to the mock HR API. If rejected, provisioning is not called.
 
-The platform is deployed using Docker Compose.
+## Data ownership
 
-## 2. Component architecture
+### `onboarding_requests`
 
-| Component | Technology | Responsibility |
-|---|---|---|
-| Workflow orchestration | n8n | Coordinates intake, validation, approval, API calls and error handling |
-| Database | PostgreSQL 16 | Stores n8n data and onboarding records |
-| Mock HR service | Python / FastAPI | Simulates an external employee provisioning API |
-| Identity provider | Keycloak | Provides a local environment for identity and access-management exploration |
-| AI policy assistant | Ollama and n8n LangChain | Produces policy-based recommendations from local policy documents |
-| Metrics | Prometheus Python client | Exposes API request and processing-duration metrics |
-| Infrastructure | Docker Compose | Runs the local services and manages persistent volumes |
+Stores the intake and manager-approval record, including employee identity, role, start date, manager, status, original `requested_access`, reviewer and comments.
 
-## 3. Main onboarding data flow
+### `onboarding_policy_reviews`
 
-The primary onboarding process is driven by `02 - HR Intake Webhook`.
+Stores the AI assessment and subsequent human decision. Important fields include:
 
-1. **Request intake:** An external client submits an employee onboarding request to the n8n webhook.
-2. **Correlation ID:** n8n generates a correlation ID to associate the workflow execution with downstream API activity.
-3. **Validation:** Required employee fields are checked before processing continues.
-4. **Idempotency check:** PostgreSQL is queried to determine whether an employee request already exists.
-5. **Persistence:** New requests are inserted into the onboarding database.
-6. **Approval:** The workflow waits for a human approval or rejection decision.
-7. **Decision handling:** Rejected requests have their status updated. Approved requests proceed to the API integration workflow.
-8. **Provisioning simulation:** `03 - HR API Integration` sends the employee information to the FastAPI service.
-9. **Response handling:** Successful responses, duplicate records and API failures are handled separately.
-10. **Operational visibility:** n8n execution history, FastAPI logs and Prometheus metrics provide visibility into processing.
+- `review_status`
+- `overall_assessment`
+- `recommendations` (JSONB)
+- `missing_information` (JSONB)
+- `security_concerns` (JSONB)
+- `review_summary`
+- `reviewed_by`
+- `reviewer_decision`
+- `reviewer_comments`
+- `approved_access`
+- `reviewed_at`
 
-## 4. API integration and resilience
+The employee foreign key links the policy review to the onboarding request.
 
-The HR API integration is implemented as a separate n8n sub-workflow.
+### `workflow_error_logs`
 
-The main onboarding workflow passes employee details and the correlation ID to the integration workflow.
+Stores workflow name, execution ID, error message and timestamp for errors received by Workflow 99.
 
-The integration workflow sends an HTTP POST request to:
+## Trust boundaries and controls
 
-`http://hr-api:8000/employees`
+- The HR intake webhook is an external entry point and validates its payload.
+- The model receives employee/request context and policy text, but cannot approve or provision.
+- The model output is treated as untrusted input and parsed/validated before routing.
+- Human approval is required when policy interpretation is uncertain or an item needs further approval.
+- The final approved access value is passed to the mock API separately from the original request.
+- The mock API validates employee data and rejects duplicate employee IDs.
+- Correlation IDs connect workflow activity with API logs.
 
-The FastAPI service simulates an external system by accepting employee records and returning appropriate responses.
+## Failure behaviour
 
-The integration handles:
+- Invalid intake returns a validation response.
+- Duplicate intake is identified before creating a second onboarding request.
+- A failed manager approval database update is stopped explicitly.
+- An unsafe or uncertain AI assessment is saved for human review.
+- API duplicate responses are distinguished from retryable failures.
+- Connection failures and server errors are eligible for retry in Workflow 03; non-retryable errors are formatted as failures.
+- Workflow 99 stores error details and prepares an alert payload.
 
-- Successful employee creation.
-- Duplicate employee responses.
-- Non-retryable API errors.
-- Transient connection and server errors.
-- Bounded retries with a wait between attempts.
-- Final failure formatting when retry attempts are exhausted.
+## Current boundaries
 
-The retry strategy is deliberately selective. Retrying every failure could waste resources or repeat requests that cannot succeed without correcting the input.
-
-## 5. Data persistence
-
-PostgreSQL is used for both n8n's internal database and the onboarding application records.
-
-The `onboarding_requests` table stores employee request information and processing status.
-
-A unique constraint on `employee_id` provides a database-level safeguard against duplicate records.
-
-Docker named volumes persist PostgreSQL data and n8n application data across container restarts.
-
-The mock FastAPI service currently stores provisioned employees in memory. Its records are therefore lost when the service container restarts.
-
-## 6. AI policy assistance
-
-The AI Policy Assistant is implemented as a separate workflow: `04 - AI Policy Assistant`.
-
-It reads local Markdown policy documents mounted into the n8n container and uses an Ollama language model to generate policy-based recommendations.
-
-The workflow includes policy retrieval, response validation and a manual-review path.
-
-The AI assistant is not currently an integrated stage of the primary onboarding workflow.
-
-AI output is advisory. It must not independently authorise access, override approval decisions or trigger provisioning.
-
-## 7. Identity and access management
-
-Keycloak is included as a local identity-provider environment for exploring identity and access-management concepts.
-
-It runs independently from the primary onboarding workflow.
-
-The current implementation does not represent a completed production identity lifecycle integration. In particular, Keycloak is not an Entra ID integration and is not currently responsible for creating or managing employee accounts through the onboarding process.
-
-## 8. Observability
-
-The platform uses several complementary sources of operational information.
-
-| Mechanism | Information provided |
-|---|---|
-| n8n execution history | Workflow execution status, node-level outcomes and errors |
-| Correlation IDs | Links n8n execution activity with downstream API logs |
-| FastAPI structured logs | Request context, employee identifier, action and outcome |
-| Prometheus metrics | Request counts by endpoint, method and status, plus processing duration |
-
-The FastAPI service exposes metrics at `/metrics`.
-
-The request counter distinguishes successful requests, duplicate responses and failed requests by HTTP status code.
-
-The request-duration histogram records processing time for API endpoints.
-
-Metrics use route templates rather than individual employee IDs to avoid unnecessarily high-cardinality labels.
-
-A Prometheus server and Grafana dashboard are not currently deployed.
-
-## 9. Deployment architecture
-
-The local environment is managed using Docker Compose.
-
-| Service | Container access | Host access |
-|---|---|---|
-| PostgreSQL | `postgres:5432` | Not published |
-| n8n | `n8n:5678` | `localhost:5678` |
-| FastAPI | `hr-api:8000` | `localhost:8000` |
-| Keycloak | `keycloak:8080` | `localhost:8080` |
-
-n8n waits for PostgreSQL's health check before starting.
-
-The policy directory is mounted into n8n as read-only.
-
-Persistent named volumes are configured for PostgreSQL and n8n.
-
-## 10. Production considerations
-
-The current architecture is intended for learning and demonstration. A production implementation would require further engineering, including:
-
-- Production-grade authentication and authorisation.
-- Integration with an enterprise identity provider such as Microsoft Entra ID.
-- Durable storage and lifecycle management for provisioned employee records.
-- Secure secrets management and controlled credential rotation.
-- Pinned and regularly updated container image versions.
-- Centralised monitoring, alerting and log aggregation.
-- Backup, restore and disaster recovery procedures.
-- Appropriate data retention, privacy and audit controls.
-- Deployment into a resilient and appropriately secured hosting environment.
-
-The current implementation provides a foundation for exploring these requirements, but does not claim to fulfil them.
+This is a local simulation. It does not create real user accounts or assign real permissions. The API employee store is in-memory. Keycloak is present in the Compose environment but is not wired into this workflow. Review-form access controls are suitable for local testing only.

@@ -1,11 +1,5 @@
 {
-  "updatedAt": "2026-12-17T21:09:30.784Z",
-  "createdAt": "2026-12-14T10:31:36.719Z",
-  "id": "64iLO7hJltSdqZps",
   "name": "03 - HR API Integration",
-  "description": null,
-  "active": true,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {},
@@ -35,36 +29,40 @@
         "bodyParameters": {
           "parameters": [
             {
-              "name": "=employeeId",
+              "name": "employeeId",
               "value": "={{ $('Edit Fields').first().json.employeeId }}"
             },
             {
-              "name": "=firstName",
+              "name": "firstName",
               "value": "={{ $('Edit Fields').first().json.firstName }}"
             },
             {
-              "name": "=lastName",
+              "name": "lastName",
               "value": "={{ $('Edit Fields').first().json.lastName }}"
             },
             {
-              "name": "=email",
+              "name": "email",
               "value": "={{ $('Edit Fields').first().json.email }}"
             },
             {
-              "name": "=department",
+              "name": "department",
               "value": "={{ $('Edit Fields').first().json.department }}"
             },
             {
-              "name": "=role",
+              "name": "role",
               "value": "={{ $('Edit Fields').first().json.role }}"
             },
             {
-              "name": "=startDate",
+              "name": "startDate",
               "value": "={{ $('Edit Fields').first().json.startDate }}"
             },
             {
-              "name": "=managerEmail",
+              "name": "managerEmail",
               "value": "={{ $('Edit Fields').first().json.managerEmail }}"
+            },
+            {
+              "name": "approvedAccess",
+              "value": "={{ $json.approvedAccess ?? null }}"
             }
           ]
         },
@@ -243,6 +241,9 @@
             },
             {
               "name": "correlationId"
+            },
+            {
+              "name": "approvedAccess"
             }
           ]
         }
@@ -325,8 +326,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1552,
-        -160
+        1568,
+        -80
       ],
       "id": "452dc5f0-2cb6-449a-8d96-84190bc46bd2",
       "name": "Format API Failure"
@@ -469,6 +470,12 @@
               "name": "correlationId",
               "value": "={{ $json.correlationId }}",
               "type": "string"
+            },
+            {
+              "id": "ebc8d874-4a07-4e51-af51-f4040d6c644f",
+              "name": "approvedAccess",
+              "value": "={{ $json.approvedAccess ?? null }}",
+              "type": "string"
             }
           ]
         },
@@ -484,6 +491,7 @@
       "name": "Edit Fields"
     }
   ],
+  "pinData": {},
   "connections": {
     "When clicking ‘Execute workflow’": {
       "main": [
@@ -537,13 +545,7 @@
     },
     "Webhook": {
       "main": [
-        [
-          {
-            "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "When Executed by Another Workflow": {
@@ -634,6 +636,7 @@
       ]
     }
   },
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -642,38 +645,11 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "staticData": null,
-  "meta": null,
+  "versionId": "14f5c79f-2b42-4be5-8dd9-cf3eab5c0da6",
+  "meta": {
+    "instanceId": "b2a51a409b2433951e2131d28494e4e3baf0059a6fe08d28f0aba46055b5fa21"
+  },
   "nodeGroups": [],
-  "pinData": {},
-  "versionId": "90020b76-5f51-48ac-9b75-b89b1080c8da",
-  "activeVersionId": "90020b76-5f51-48ac-9b75-b89b1080c8da",
-  "versionCounter": 326,
-  "triggerCount": 1,
-  "sourceWorkflowId": null,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-14T10:31:36.719Z",
-      "createdAt": "2026-12-14T10:31:36.719Z",
-      "role": "workflow:owner",
-      "workflowId": "64iLO7hJltSdqZps",
-      "projectId": "BjuULmPo3WKSv0X1",
-      "project": {
-        "updatedAt": "2026-12-13T14:34:06.146Z",
-        "createdAt": "2026-12-13T14:33:16.500Z",
-        "id": "BjuULmPo3WKSv0X1",
-        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
-      }
-    }
-  ],
-  "versionMetadata": {
-    "name": "Version 90020b76",
-    "description": ""
-  }
+  "id": "64iLO7hJltSdqZps",
+  "tags": []
 }

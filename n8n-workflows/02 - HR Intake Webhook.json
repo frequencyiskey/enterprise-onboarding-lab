@@ -1,11 +1,5 @@
 {
-  "updatedAt": "2026-12-16T22:21:26.761Z",
-  "createdAt": "2026-12-13T15:07:17.198Z",
-  "id": "4Ix4CnKvFnmKwMEB",
   "name": "02 - HR Intake Webhook",
-  "description": null,
-  "active": true,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -18,7 +12,7 @@
       "typeVersion": 2.3,
       "position": [
         0,
-        -176
+        -80
       ],
       "id": "de4fbbcb-9155-4ce5-9216-2cb1439b3bb2",
       "name": "Webhook",
@@ -53,7 +47,7 @@
       "typeVersion": 2.4,
       "position": [
         672,
-        -176
+        -80
       ],
       "id": "44611354-a1dd-48d9-bc41-03f960a9beff",
       "name": "If"
@@ -85,7 +79,7 @@
       "typeVersion": 1.5,
       "position": [
         896,
-        -80
+        16
       ],
       "id": "2c221577-1ea7-4906-bbf6-c3a0ff4250db",
       "name": "Respond to Webhook - False"
@@ -230,7 +224,7 @@
       "typeVersion": 2.9,
       "position": [
         1568,
-        -176
+        -80
       ],
       "id": "c52d5405-1a7f-43ad-9729-3bbf825cfb07",
       "name": "Insert rows in a table",
@@ -288,7 +282,7 @@
       "typeVersion": 1.2,
       "position": [
         2016,
-        -176
+        -80
       ],
       "id": "b7f7da0a-cd3f-44cb-8636-82f362e2b7e1",
       "name": "Wait",
@@ -297,16 +291,16 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE onboarding_requests\nSET\n    status = 'APPROVED',\n    reviewer = $2,\n    comments = $3,\n    requested_access = $4\nWHERE employee_id = $1\nRETURNING employee_id, status, reviewer, comments, requested_access;",
+        "query": "-- Update the onboarding request and explicitly identify\n-- whether a matching employee record was found.\n\nWITH updated_request AS (\n    UPDATE onboarding_requests\n    SET\n        status = CASE\n            WHEN $2 = 'approve' THEN 'APPROVED'\n            ELSE 'REJECTED'\n        END,\n        reviewer = $3,\n        comments = $4,\n        requested_access = $5\n    WHERE employee_id = $1\n    RETURNING employee_id, status, requested_access\n)\n\nSELECT\n    employee_id,\n    status,\n    requested_access,\n    'UPDATED' AS update_result\nFROM updated_request\n\nUNION ALL\n\nSELECT\n    $1::text,\n    NULL::text,\n    NULL::text,\n    'UPDATE_FAILED'\nWHERE NOT EXISTS (\n    SELECT 1 FROM updated_request\n);",
         "options": {
-          "queryReplacement": "={{ [\n  $json.employeeId,\n  $json.reviewer,\n  $json.comments ?? '',\n  $json.requestedAccess\n] }}"
+          "queryReplacement": "={{\n  [\n    $json.employeeId,\n    $json.decision,\n    $json.reviewer,\n    $json.comments ?? '',\n    $json.requestedAccess\n  ]\n}}"
         }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
         2464,
-        -272
+        -176
       ],
       "id": "1f890b12-7ee9-4ad2-96cc-c426f26cb7ff",
       "name": "Update the database with the approved status",
@@ -329,7 +323,7 @@
       "typeVersion": 2.9,
       "position": [
         1120,
-        -272
+        -176
       ],
       "id": "8fcc3538-c8d4-4255-b573-e22b885c6c6b",
       "name": "Check Existing Employee",
@@ -370,7 +364,7 @@
       "typeVersion": 2.4,
       "position": [
         1344,
-        -272
+        -176
       ],
       "id": "96d6b07f-490c-4e08-ad10-28abaa203a3d",
       "name": "Is Existing Employee?"
@@ -411,7 +405,7 @@
       "typeVersion": 3.5,
       "position": [
         1568,
-        -368
+        -272
       ],
       "id": "6ece629a-a1b1-4a73-8796-c833fc9f29c6",
       "name": "Return Existing Employee"
@@ -428,7 +422,7 @@
       "typeVersion": 1.5,
       "position": [
         1792,
-        -368
+        -272
       ],
       "id": "99648c89-9960-49d8-8dcf-396327868672",
       "name": "Respond - Duplicate",
@@ -446,7 +440,7 @@
       "typeVersion": 1.5,
       "position": [
         1792,
-        -176
+        -80
       ],
       "id": "01f1de0a-26a6-43d4-a018-7c93d3810070",
       "name": "Respond - New Employee"
@@ -460,7 +454,7 @@
       "typeVersion": 2,
       "position": [
         224,
-        -176
+        -80
       ],
       "id": "e23e7d29-6563-45d0-8ac0-f5f111c7ec3b",
       "name": "Generate Correlation ID"
@@ -474,7 +468,7 @@
       "typeVersion": 2,
       "position": [
         448,
-        -176
+        -80
       ],
       "id": "ace82b60-2739-497e-b85b-cdc3729d14a7",
       "name": "Validate Employee Request"
@@ -491,7 +485,7 @@
       "typeVersion": 2.9,
       "position": [
         2464,
-        -80
+        16
       ],
       "id": "a62dea9a-3076-4a27-a8cb-037b1158887c",
       "name": "Updates the employee status to rejected",
@@ -530,7 +524,7 @@
       "typeVersion": 2.4,
       "position": [
         2240,
-        -176
+        -80
       ],
       "id": "06ab79c8-7dda-4f81-8465-3e3b182bc958",
       "name": "Approved?"
@@ -660,8 +654,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        2688,
-        -272
+        3360,
+        -368
       ],
       "id": "a37f42fd-57bd-4fcc-844b-c3055e40bb04",
       "name": "Provision Employee via HR API"
@@ -678,7 +672,7 @@
       "typeVersion": 2.9,
       "position": [
         896,
-        -272
+        -176
       ],
       "id": "5111ead3-c5be-4a25-8ddd-f0a560554664",
       "name": "Execute a SQL query",
@@ -688,8 +682,200 @@
           "name": "Postgres account"
         }
       }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "J60UrkaHQ4yNEhgw",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/J60UrkaHQ4yNEhgw",
+          "cachedResultName": "04 - AI Policy Assistant"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "employeeId": "={{ $('Generate Correlation ID').first().json.body.employeeId }}",
+            "requestedAccess": "={{ $json.requested_access }}",
+            "department": "={{ $('Generate Correlation ID').item.json.body.department }}",
+            "role": "={{ $('Generate Correlation ID').item.json.body.role }}",
+            "startDate": "={{ $('Generate Correlation ID').item.json.body.startDate }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "requestedAccess",
+              "displayName": "requestedAccess",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "startDate",
+              "displayName": "startDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2912,
+        -272
+      ],
+      "id": "43252de6-13b5-46aa-8bf8-5b8f0442754c",
+      "name": "Call '04 - AI Policy Assistant'"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5b3fae47-41f9-45df-b9a0-6be1cdea6cd4",
+              "leftValue": "={{ $json.safeToProceed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3136,
+        -272
+      ],
+      "id": "89a8bd66-c5f1-47bc-a8f6-f5e1ba63f57d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Save the AI policy assessment and update the onboarding\n-- request status in one database operation.\n\nWITH saved_review AS (\n    INSERT INTO onboarding_policy_reviews (\n        employee_id,\n        overall_assessment,\n        recommendations,\n        missing_information,\n        security_concerns,\n        review_summary\n    )\n    VALUES (\n        $1,\n        $2,\n        $3::jsonb,\n        $4::jsonb,\n        $5::jsonb,\n        $6\n    )\n    RETURNING employee_id\n)\n\nUPDATE onboarding_requests AS onboarding\nSET status = 'PENDING_POLICY_REVIEW'\nFROM saved_review AS review\nWHERE onboarding.employee_id = review.employee_id\n\nRETURNING\n    onboarding.employee_id,\n    onboarding.status;",
+        "options": {
+          "queryReplacement": "={{ [   $json.employeeId,   $json.overallAssessment,   JSON.stringify($json.recommendations),   JSON.stringify($json.missingInformation),   JSON.stringify($json.securityConcerns),   $json.reviewSummary ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        3360,
+        -176
+      ],
+      "id": "b9e7229d-a28a-4d8e-9318-32317ac1f8e8",
+      "name": "Save Policy Review & Update Status",
+      "credentials": {
+        "postgres": {
+          "id": "engGmaGO4Q8v6OdA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "fc2c0238-1fec-4f43-a4a1-31a90b3f7408",
+              "leftValue": "={{ $json.update_result }}",
+              "rightValue": "UPDATED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2688,
+        -176
+      ],
+      "id": "28d63f15-3092-442c-9bc5-a7a628d407bf",
+      "name": "Database Update Successful?"
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Failed to update onboarding record. Employee ID: {{ $('Approved?').first().json.employeeId }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        -80
+      ],
+      "id": "7f1c4d5f-99a3-4d85-823f-0e14b6f656ea",
+      "name": "Stop and Error"
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -842,7 +1028,7 @@
       "main": [
         [
           {
-            "node": "Provision Employee via HR API",
+            "node": "Database Update Successful?",
             "type": "main",
             "index": 0
           }
@@ -859,50 +1045,75 @@
           }
         ]
       ]
+    },
+    "Provision Employee via HR API": {
+      "main": [
+        []
+      ]
+    },
+    "Call '04 - AI Policy Assistant'": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Provision Employee via HR API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Policy Review & Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Database Update Successful?": {
+      "main": [
+        [
+          {
+            "node": "Call '04 - AI Policy Assistant'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
     "errorWorkflow": "MsBvrFlkWSajrnod",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": true
   },
-  "staticData": null,
+  "versionId": "4c40fb4a-1050-47ab-9b35-5a544c6aea45",
   "meta": {
-    "templateCredsSetupCompleted": true
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2a51a409b2433951e2131d28494e4e3baf0059a6fe08d28f0aba46055b5fa21"
   },
   "nodeGroups": [],
-  "pinData": {},
-  "versionId": "ec715056-6fdd-4692-914c-f0edad89c6bf",
-  "activeVersionId": "ec715056-6fdd-4692-914c-f0edad89c6bf",
-  "versionCounter": 272,
-  "triggerCount": 1,
-  "sourceWorkflowId": null,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-13T15:07:17.198Z",
-      "createdAt": "2026-12-13T15:07:17.198Z",
-      "role": "workflow:owner",
-      "workflowId": "4Ix4CnKvFnmKwMEB",
-      "projectId": "BjuULmPo3WKSv0X1",
-      "project": {
-        "updatedAt": "2026-12-13T14:34:06.146Z",
-        "createdAt": "2026-12-13T14:33:16.500Z",
-        "id": "BjuULmPo3WKSv0X1",
-        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
-      }
-    }
-  ],
-  "versionMetadata": {
-    "name": "Version ec715056",
-    "description": "Fixed postgreSQL password issue"
-  }
+  "id": "4Ix4CnKvFnmKwMEB",
+  "tags": []
 }

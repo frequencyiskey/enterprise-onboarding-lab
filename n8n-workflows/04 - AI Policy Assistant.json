@@ -1,0 +1,428 @@
+{
+  "name": "04 - AI Policy Assistant",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "7bde4d59-0a10-4b9f-8eeb-2aaf00aa650d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0dfedd83-9533-4f5e-b143-89545f2a3a1c",
+              "name": "=department",
+              "value": "={{ $json.department}}",
+              "type": "string"
+            },
+            {
+              "id": "9f85bf4c-a9b4-4892-9704-b7f408eefd7e",
+              "name": "=role",
+              "value": "={{ $json.role }}",
+              "type": "string"
+            },
+            {
+              "id": "ceef7f48-77a7-4dec-9a4f-38b54fdbc15e",
+              "name": "=requestedTools",
+              "value": "={{ ($json.requestedAccess || '').split(',').map(item => item.trim()).filter(Boolean) }}",
+              "type": "array"
+            },
+            {
+              "id": "c2477c3f-fb48-4e50-8b75-e492eb424663",
+              "name": "employeeId",
+              "value": "={{ $json.employeeId }}",
+              "type": "string"
+            },
+            {
+              "id": "acc8c630-5bf2-414b-b0fe-987141d1fc8d",
+              "name": "startDate",
+              "value": "={{ $json.startDate }}",
+              "type": "string"
+            },
+            {
+              "id": "73b6fa23-e377-4bf2-aa5d-83b4dc618661",
+              "name": "requestedAccess",
+              "value": "={{ $json.requestedAccess }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        96
+      ],
+      "id": "65777347-bf4f-4da8-8df5-401f846b8fb0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an enterprise onboarding policy assistant.\n\nYour responsibility is to assess a manager's requested employee access against the supplied organisational policies.\n\nYou must NOT approve, grant or provision access. You provide recommendations for human review only.\n\nEMPLOYEE DETAILS\n\nEmployee ID: {{ $json.employeeId }}\nDepartment: {{ $json.department }}\nRole: {{ $json.role }}\nStart date: {{ $json.startDate }}\n\nMANAGER'S REQUESTED ACCESS\n\n{{ $json.requestedAccess }}\n\nSTRUCTURED REQUEST ITEMS\n\n{{ JSON.stringify($json.requestedTools) }}\n\nRELEVANT ORGANISATIONAL POLICIES\n\n{{ JSON.stringify($json.relevantPolicies) }}\n\nASSESSMENT INSTRUCTIONS\n\n1. Assess every requested access item against the supplied policy documents.\n\n2. Classify each item using one of these outcomes:\n   - consistent_with_policy\n   - requires_additional_approval\n   - not_supported_by_policy\n   - insufficient_information\n\n3. Explain the reasoning for each classification and reference the relevant policy.\n\n4. Identify missing information, such as:\n   - Assigned team\n   - Repository owner\n   - Business justification\n   - Required permission level\n   - Relevant system owner approval\n\n5. Identify any security concerns, particularly production access, privileged permissions, secrets and restricted data.\n\n6. Do not assume that a request is permitted simply because it is normal for the employee's department or role.\n\n7. If the supplied policy does not contain enough information to assess a request, say so. Never invent policy requirements.\n\n8. Recommend human review whenever additional approval, clarification or security review is required.\n\nOUTPUT REQUIREMENTS\n\nReturn valid JSON only. Do not include Markdown code fences or introductory text.\n\nUse this structure:\n\n{\n  \"employeeId\": \"string\",\n  \"overallAssessment\": \"consistent_with_policy | requires_review | insufficient_information\",\n  \"recommendations\": [\n    {\n      \"requestedItem\": \"string\",\n      \"assessment\": \"consistent_with_policy | requires_additional_approval | not_supported_by_policy | insufficient_information\",\n      \"reason\": \"string\",\n      \"policyReference\": \"string\"\n    }\n  ],\n  \"missingInformation\": [],\n  \"securityConcerns\": [],\n  \"requiresManualReview\": true,\n  \"summary\": \"string\"\n}\n\nSet requiresManualReview to true whenever any request needs additional approval, is unsupported, or cannot be assessed confidently.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1088,
+        96
+      ],
+      "id": "6533019a-7a30-491c-ad14-bf4e6fc73f7b",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "gemma4:e2b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        336
+      ],
+      "id": "8d61fd06-7d5a-42f7-84e7-0735352bbc7c",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "AMInAc06IgvRxlk4",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/policies/*.md",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        96
+      ],
+      "id": "ec8c84a8-9453-4a4c-a012-ee2ede342442",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        96
+      ],
+      "id": "a29e3bd4-9dc7-4c92-a12f-ed69c767cf4b",
+      "name": "Extract from File Text"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collect all policy documents supplied by the previous node.\nconst policies = $input.all();\n\n// Retrieve the dynamic employee information from Edit Fields.\nconst request = $('Edit Fields').first().json;\n\n// Normalise employee information for policy matching.\nconst department = (request.department || '').toLowerCase();\nconst role = (request.role || '').toLowerCase();\nconst requestedTools = request.requestedTools || [];\n\n// Build the search terms from the employee's details and\n// the access requirements supplied by the manager.\nconst searchTerms = [\n  department,\n  role,\n  ...requestedTools.map(tool => String(tool).toLowerCase())\n].filter(term => term.trim() !== '');\n\n// Find policy documents containing at least one search term.\nconst relevantPolicies = policies.filter(item => {\n  const content = String(item.json.data || '').toLowerCase();\n\n  return searchTerms.some(term => content.includes(term));\n});\n\n// Return the original employee context alongside the\n// relevant policy documents for the AI model.\nreturn [\n  {\n    json: {\n      employeeId: request.employeeId,\n      department: request.department,\n      role: request.role,\n      startDate: request.startDate,\n      requestedAccess: request.requestedAccess,\n      requestedTools,\n      relevantPolicies: relevantPolicies.map(item => item.json.data)\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        96
+      ],
+      "id": "9a2470a3-0f68-4293-9229-d14aa73fe89c",
+      "name": "Search Relevant Policies"
+    },
+    {
+      "parameters": {
+        "jsCode": "/*\n * Validate AI Policy Assistant output.\n *\n * This node checks:\n * 1. The AI returned a response.\n * 2. The response contains valid JSON.\n * 3. The expected fields and data types are present.\n * 4. The employee ID matches the original request.\n * 5. The recommendations do not bypass human approval.\n *\n * Any uncertainty results in manual review.\n */\n\n// Get the raw response from the Basic LLM Chain.\nconst rawResponse = $json.text;\n\n// Retrieve the original employee context.\nconst originalRequest = $('Search Relevant Policies').first().json;\n\nconst errors = [];\nlet assessment = null;\n\n// Check that the AI returned text.\nif (typeof rawResponse !== 'string' || !rawResponse.trim()) {\n  errors.push('AI response is missing or empty.');\n} else {\n  try {\n    // Remove optional Markdown JSON code fences.\n    const cleanedResponse = rawResponse\n      .trim()\n      .replace(/^```(?:json)?\\s*/i, '')\n      .replace(/\\s*```$/, '');\n\n    // Parse the response into a JavaScript object.\n    assessment = JSON.parse(cleanedResponse);\n\n  } catch (error) {\n    errors.push('AI response is not valid JSON.');\n  }\n}\n\n// Validate the parsed response structure.\nif (assessment !== null) {\n\n  if (assessment.employeeId !== originalRequest.employeeId) {\n    errors.push('Employee ID does not match the original request.');\n  }\n\n  const validOverallAssessments = [\n    'consistent_with_policy',\n    'requires_review',\n    'insufficient_information'\n  ];\n\n  if (!validOverallAssessments.includes(assessment.overallAssessment)) {\n    errors.push('Overall assessment is missing or invalid.');\n  }\n\n  if (!Array.isArray(assessment.recommendations)) {\n    errors.push('Recommendations must be an array.');\n  } else {\n    const validItemAssessments = [\n      'consistent_with_policy',\n      'requires_additional_approval',\n      'not_supported_by_policy',\n      'insufficient_information'\n    ];\n\n    assessment.recommendations.forEach((item, index) => {\n      if (!item.requestedItem || typeof item.requestedItem !== 'string') {\n        errors.push(`Recommendation ${index + 1} has no requested item.`);\n      }\n\n      if (!validItemAssessments.includes(item.assessment)) {\n        errors.push(`Recommendation ${index + 1} has an invalid assessment.`);\n      }\n\n      if (!item.reason || typeof item.reason !== 'string') {\n        errors.push(`Recommendation ${index + 1} has no explanation.`);\n      }\n\n      if (!item.policyReference || typeof item.policyReference !== 'string') {\n        errors.push(`Recommendation ${index + 1} has no policy reference.`);\n      }\n    });\n  }\n\n  if (!Array.isArray(assessment.missingInformation)) {\n    errors.push('Missing information must be an array.');\n  }\n\n  if (!Array.isArray(assessment.securityConcerns)) {\n    errors.push('Security concerns must be an array.');\n  }\n\n  if (typeof assessment.requiresManualReview !== 'boolean') {\n    errors.push('requiresManualReview must be a Boolean.');\n  }\n\n  if (typeof assessment.summary !== 'string' || !assessment.summary.trim()) {\n    errors.push('Assessment summary is missing.');\n  }\n}\n\n// A response is valid only if every structural check passed.\nconst responseValid = errors.length === 0;\n\n// Determine whether human review is required.\n// Be deliberately conservative: uncertainty must never\n// result in automatic provisioning.\nconst requiresManualReview =\n  !responseValid ||\n  assessment?.requiresManualReview !== false ||\n  assessment?.overallAssessment !== 'consistent_with_policy' ||\n  assessment?.recommendations?.some(\n    item => item.assessment !== 'consistent_with_policy'\n  ) ||\n  (assessment?.missingInformation?.length ?? 0) > 0 ||\n  (assessment?.securityConcerns?.length ?? 0) > 0;\n\n// Only a fully valid, policy-consistent assessment can proceed.\nconst safeToProceed = responseValid && !requiresManualReview;\n\n// Return the original AI output, parsed assessment and\n// validation results for downstream workflow nodes.\nreturn {\n  json: {\n    ...$json,\n    employeeId: originalRequest.employeeId,\n    responseValid,\n    validationErrors: errors,\n    aiResponse: rawResponse ?? null,\n    parsedAssessment: assessment,\n    requiresManualReview,\n    safeToProceed\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        96
+      ],
+      "id": "3a94d2e1-d8b5-4c82-8cf6-cddfaebeba78",
+      "name": "Validate AI Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4fac4942-c37a-4825-895b-98cbe26f42cf",
+              "leftValue": "={{ $json.safeToProceed }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1664,
+        96
+      ],
+      "id": "e75a0a01-5e76-49e3-946e-0782597f0b6e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ddfadd1-a680-4aab-b31e-cafbe2c27b22",
+              "name": "employeeId",
+              "value": "={{ $json.employeeId }}",
+              "type": "string"
+            },
+            {
+              "id": "23d56c3e-f9aa-45c3-b965-6cefec332bfc",
+              "name": "reviewStatus",
+              "value": "REQUIRES_HUMAN_REVIEW",
+              "type": "string"
+            },
+            {
+              "id": "b92cf941-957f-4650-b29f-6ae504395444",
+              "name": "overallAssessment",
+              "value": "={{ $json.parsedAssessment.overallAssessment }}",
+              "type": "string"
+            },
+            {
+              "id": "ccdab38d-b1b9-40a8-8ae0-bff21d815f90",
+              "name": "recommendations",
+              "value": "={{ $json.parsedAssessment.recommendations }}",
+              "type": "array"
+            },
+            {
+              "id": "f0285a0d-2674-4758-8c43-c6e8668abad6",
+              "name": "missingInformation",
+              "value": "={{ $json.parsedAssessment.missingInformation }}",
+              "type": "array"
+            },
+            {
+              "id": "6ff8c73f-d5ee-48d7-89d9-df8acde4fed3",
+              "name": "securityConcerns",
+              "value": "={{ $json.parsedAssessment.securityConcerns }}",
+              "type": "array"
+            },
+            {
+              "id": "81401361-7bbc-4073-ae79-8979eb042b61",
+              "name": "reviewSummary",
+              "value": "={{ $json.parsedAssessment.summary }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1888,
+        96
+      ],
+      "id": "8474bef7-16f6-4066-97b4-401a0771f4e1",
+      "name": "Flag for Manual Review"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "employeeId"
+            },
+            {
+              "name": "department"
+            },
+            {
+              "name": "role"
+            },
+            {
+              "name": "requestedAccess"
+            },
+            {
+              "name": "startDate"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        192
+      ],
+      "id": "960f719a-d128-41bd-b9da-dbc846e6bc1a",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {
+    "Edit Fields": [
+      {
+        "json": {
+          "department": "Engineering",
+          "role": "Software Engineer",
+          "requestedTools": [
+            "Engineering repository",
+            "development environment"
+          ],
+          "employeeId": "EMP-FINAL-LLM-002",
+          "startDate": "2027-01-15",
+          "requestedAccess": "Engineering repository, development environment"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File Text": {
+      "main": [
+        [
+          {
+            "node": "Search Relevant Policies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Relevant Policies": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Validate AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate AI Response": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Flag for Manual Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "633b3f5b-291e-44b2-af38-3c4db2dadfff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2a51a409b2433951e2131d28494e4e3baf0059a6fe08d28f0aba46055b5fa21"
+  },
+  "nodeGroups": [],
+  "id": "J60UrkaHQ4yNEhgw",
+  "tags": []
+}

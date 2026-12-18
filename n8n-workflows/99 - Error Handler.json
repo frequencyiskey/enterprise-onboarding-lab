@@ -1,11 +1,5 @@
 {
-  "updatedAt": "2026-12-15T16:39:52.997Z",
-  "createdAt": "2026-12-14T16:33:14.030Z",
-  "id": "MsBvrFlkWSajrnod",
   "name": "99 - Error Handler",
-  "description": null,
-  "active": true,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {},
@@ -214,6 +208,7 @@
       "name": "Prepare Error Alert"
     }
   ],
+  "pinData": {},
   "connections": {
     "Error Trigger": {
       "main": [
@@ -249,44 +244,18 @@
       ]
     }
   },
+  "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "availableInMCP": true
   },
-  "staticData": null,
+  "versionId": "4b531356-9f41-44e6-b572-8bba56d45b14",
   "meta": {
-    "templateCredsSetupCompleted": true
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b2a51a409b2433951e2131d28494e4e3baf0059a6fe08d28f0aba46055b5fa21"
   },
   "nodeGroups": [],
-  "pinData": {},
-  "versionId": "4b531356-9f41-44e6-b572-8bba56d45b14",
-  "activeVersionId": "4b531356-9f41-44e6-b572-8bba56d45b14",
-  "versionCounter": 65,
-  "triggerCount": 0,
-  "sourceWorkflowId": null,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-14T16:33:14.030Z",
-      "createdAt": "2026-12-14T16:33:14.030Z",
-      "role": "workflow:owner",
-      "workflowId": "MsBvrFlkWSajrnod",
-      "projectId": "BjuULmPo3WKSv0X1",
-      "project": {
-        "updatedAt": "2026-12-13T14:34:06.146Z",
-        "createdAt": "2026-12-13T14:33:16.500Z",
-        "id": "BjuULmPo3WKSv0X1",
-        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
-      }
-    }
-  ],
-  "versionMetadata": {
-    "name": "Version 4b531356",
-    "description": ""
-  }
+  "id": "MsBvrFlkWSajrnod",
+  "tags": []
 }

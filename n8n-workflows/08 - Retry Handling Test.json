@@ -1,11 +1,5 @@
 {
-  "updatedAt": "2026-12-15T20:49:48.981Z",
-  "createdAt": "2026-12-15T20:48:57.668Z",
-  "id": "QtfqCYiMGARQmjLJ",
   "name": "08 - Retry Handling Test",
-  "description": null,
-  "active": false,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {},
@@ -40,6 +34,7 @@
       "retryOnFail": true
     }
   ],
+  "pinData": {},
   "connections": {
     "When clicking ‘Execute workflow’": {
       "main": [
@@ -53,42 +48,17 @@
       ]
     }
   },
+  "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "availableInMCP": true
   },
-  "staticData": null,
-  "meta": null,
-  "nodeGroups": [],
-  "pinData": {},
   "versionId": "e8556a87-09f2-4883-a0a5-976e451a9552",
-  "activeVersionId": null,
-  "versionCounter": 7,
-  "triggerCount": 0,
-  "sourceWorkflowId": null,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-15T20:48:57.668Z",
-      "createdAt": "2026-12-15T20:48:57.668Z",
-      "role": "workflow:owner",
-      "workflowId": "QtfqCYiMGARQmjLJ",
-      "projectId": "BjuULmPo3WKSv0X1",
-      "project": {
-        "updatedAt": "2026-12-13T14:34:06.146Z",
-        "createdAt": "2026-12-13T14:33:16.500Z",
-        "id": "BjuULmPo3WKSv0X1",
-        "name": "Gabriella Watkins <gabbleswat@gmail.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "804eac83-6d5c-4148-be01-53c96b28fd28"
-      }
-    }
-  ],
-  "versionMetadata": {
-    "name": null,
-    "description": null
-  }
+  "meta": {
+    "instanceId": "b2a51a409b2433951e2131d28494e4e3baf0059a6fe08d28f0aba46055b5fa21"
+  },
+  "nodeGroups": [],
+  "id": "QtfqCYiMGARQmjLJ",
+  "tags": []
 }

@@ -1,0 +1,16 @@
+{
+  "purpose": "Documentation and workflow export bundle for the current local portfolio project",
+  "workflow_exports": [
+    "02 - HR Intake Webhook.json",
+    "03 - HR API Integration.json",
+    "04 - AI Policy Assistant.json",
+    "05 - Policy Review & Provisioning Approval.json",
+    "08 - Retry Handling Test.json",
+    "99 - Error Handler.json"
+  ],
+  "notes": [
+    "Workflow JSON copied from the six files uploaded in this conversation.",
+    "Documentation describes the current demonstration scope and known limitations.",
+    "No credentials or .env file are included."
+  ]
+}

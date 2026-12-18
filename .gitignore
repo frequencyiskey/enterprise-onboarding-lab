@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 .DS_Store
 n8n_beginner_step_by_step_project_workbook.pdf
+*.pyc
+.pytest_cache/
+.venv/

@@ -1,0 +1,23 @@
+
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install HR API dependencies
+        run: pip install -r services/hr-api/requirements.txt
+
+      - name: Compile Python service
+        run: python -m compileall services/hr-api

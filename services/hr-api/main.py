@@ -144,6 +144,7 @@ class Employee(BaseModel):
     role: str
     startDate: date
     managerEmail: EmailStr
+    approvedAccess: Optional[str] = None
 
 
 # ============================================================
@@ -313,9 +314,10 @@ def create_employee(
     # The correlation ID links this log to the originating
     # n8n workflow execution.
     logger.info(
-        "ONBOARDING | correlation_id=%s | employee_id=%s | action=create | status=200",
+        "ONBOARDING | correlation_id=%s | employee_id=%s | action=create | approved_access=%s | status=200",
         correlation_id,
-        employee.employeeId
+        employee.employeeId,
+        employee.approvedAccess or "not_supplied"
     )
 
     # Return a confirmation and the created employee record.
